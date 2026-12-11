@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirPen</title>
+<style>
+/* Geist (SIL Open Font License), embedded so the page works with no internet */
+@font-face {
+  font-family: "Geist";
+  src: url(data:font/woff2;base64,__GEIST__) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --bg: #0d0e10;
+  --surface: #131418;
+  --line: #24262b;
+  --line-2: #1a1c20;
+  --dot: #34373e;
+  --text: #eceef1;
+  --text-2: #a7abb3;
+  --text-3: #7d828b;
+  --accent: #ff8a3d;
+  --accent-ink: #1c1008;
+  --danger: #f2685b;
+  --r: 6px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+body {
+  font: 14px/1.45 "Geist", system-ui, "Segoe UI", sans-serif;
+  display: grid; grid-template-rows: 56px minmax(0, 1fr); height: 100dvh; overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-feature-settings: "tnum" 1; }
+button, input { font: inherit; color: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- top bar ---------- */
+.bar { display: flex; align-items: center; gap: 32px; padding: 0 28px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand b { font-size: 18px; font-weight: 650; letter-spacing: -0.02em; }
+.brand span { color: var(--text-3); font-size: 13px; }
+.views { display: flex; gap: 4px; height: 100%; }
+.views button {
+  background: none; border: 0; padding: 0 12px; height: 100%; cursor: pointer;
+  color: var(--text-3); font-weight: 500; position: relative;
+}
+.views button[aria-pressed="true"] { color: var(--text); }
+.views button[aria-pressed="true"]::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: var(--accent);
+}
+.views button:hover { color: var(--text); }
+.bar-right { margin-left: auto; display: flex; gap: 28px; align-items: baseline; font-size: 13px; }
+.bar-right .k { color: var(--text-3); margin-right: 8px; }
+.problem { color: var(--danger); font-weight: 500; }
+
+/* ---------- layout ---------- */
+.layout {
+  display: grid; min-height: 0;
+  grid-template-columns: minmax(360px, 35%) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.stage { grid-column: 1; grid-row: 1; padding: 22px 28px 20px; border-right: 1px solid var(--line); }
+.console { grid-column: 1; grid-row: 2; border-right: 1px solid var(--line); border-top: 1px solid var(--line);
+  display: flex; flex-direction: column; min-height: 0; }
+.viz { grid-column: 2; grid-row: 1 / span 2; padding: 22px 28px 20px; display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto; gap: 18px; min-height: 0; }
+.hide { display: none !important; }
+.head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.head h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-2); letter-spacing: 0; }
+.head p { margin: 0; font-size: 12px; color: var(--text-3); }
+
+/* ---------- answer ---------- */
+.answer { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 22px; }
+.digit {
+  font-size: clamp(112px, 19vh, 200px); font-weight: 640; line-height: .86; height: .86em; letter-spacing: -0.05em;
+  color: var(--dot); min-width: .62em; transition: color .25s ease;
+}
+.digit.tentative { color: var(--text-3); }
+.digit.final { color: var(--accent); }
+.digit.wide { font-size: clamp(80px, 13vh, 130px); }
+.answer-text { padding-bottom: 10px; min-width: 0; }
+.answer-text .big { font-size: 19px; font-weight: 560; letter-spacing: -0.01em; color: var(--text); }
+.answer-text .small { margin-top: 4px; color: var(--text-3); font-size: 13px; }
+.rec { height: 3px; background: var(--line); margin-top: 14px; border-radius: 2px; overflow: hidden; }
+.rec i { display: block; height: 100%; width: 0; background: var(--accent); }
+
+/* ---------- votes ---------- */
+.votes { --bar-h: 52px; display: grid; grid-template-columns: repeat(var(--n, 10), 1fr); gap: 6px; margin-top: 18px; }
+.vote { display: grid; grid-template-rows: 16px var(--bar-h) 22px; justify-items: center; }
+.vote .c { font-size: 12px; color: var(--text-3); }
+.vote .bar-wrap { width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.vote .b { width: 58%; max-width: 22px; height: 0; min-height: 2px; background: var(--dot); border-radius: 2px 2px 0 0; }
+.vote .l { font-size: 15px; font-weight: 560; color: var(--text-2); align-self: end; }
+.vote.lead .b { background: var(--text-2); }
+.vote.win .b { background: var(--accent); }
+.vote.win .l, .vote.win .c { color: var(--accent); }
+
+/* ---------- metrics ---------- */
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 18px 0 0; }
+.metrics div { min-width: 0; }
+.metrics dt { font-size: 12px; color: var(--text-3); margin-bottom: 2px; white-space: nowrap; }
+.metrics dd { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.metrics dd small { font-size: 13px; font-weight: 500; color: var(--text-3); margin-left: 2px; }
+
+/* ---------- buttons ---------- */
+.actions { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 12px; height: 40px; padding: 0 14px;
+  border: 1px solid #33363c; border-radius: var(--r); background: transparent; cursor: pointer;
+  font-weight: 550; color: var(--text); text-decoration: none; white-space: nowrap;
+  transition: border-color .15s, background-color .15s, transform .08s;
+}
+.btn kbd { font: 500 12px "Geist", sans-serif; color: var(--text-3); }
+.btn:hover { border-color: var(--text-3); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible, .views button:focus-visible, input:focus-visible, .cell:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.btn.primary { background: var(--text); border-color: var(--text); color: var(--bg); }
+.btn.primary kbd { color: #50545b; }
+.btn.primary:hover { background: #ffffff; }
+.btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: default; }
+
+/* ---------- collect ---------- */
+.field label { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 6px; }
+.field input {
+  width: 100%; height: 40px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.field input::placeholder { color: var(--text-3); }
+.target-row { display: flex; align-items: end; gap: 18px; margin-top: 18px; }
+.target { font-size: clamp(96px, 15vh, 150px); font-weight: 640; line-height: .86; letter-spacing: -0.05em; color: var(--accent); }
+.tally { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 18px; }
+.cell {
+  border: 1px solid var(--line); border-radius: var(--r); padding: 7px 8px 6px; background: none; cursor: pointer; text-align: left;
+}
+.cell b { display: block; font-size: 15px; font-weight: 600; }
+.cell span { font-size: 12px; color: var(--text-3); }
+.cell i { display: block; height: 2px; margin-top: 6px; background: var(--line); }
+.cell i s { display: block; height: 100%; background: var(--text-3); }
+.cell.done i s { background: var(--text-2); }
+.cell[aria-pressed="true"] { border-color: var(--accent); }
+.cell[aria-pressed="true"] b { color: var(--accent); }
+
+/* ---------- console ---------- */
+.console-head { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 28px 6px; }
+.console-head h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.console-head p { margin: 0; font-size: 12px; color: var(--text-3); }
+.log { list-style: none; margin: 0; padding: 4px 28px 10px; overflow-y: auto; flex: 1; min-height: 0; scrollbar-width: thin; }
+.log li { display: grid; grid-template-columns: 70px 1fr; gap: 10px; padding: 3px 0; font-size: 14px; color: var(--text-2); }
+.log li time { color: var(--text-3); font-size: 12px; padding-top: 2px; }
+.log li strong { color: var(--text); font-weight: 600; }
+.log li .acc { color: var(--accent); font-weight: 650; }
+.log li.warn { color: var(--danger); }
+.log li.cmd { color: var(--text); }
+.log li.cmd span::before { content: "› "; color: var(--text-3); }
+.log .help { display: grid; grid-template-columns: 90px 1fr; gap: 0 10px; }
+.log .help b { color: var(--text); font-weight: 550; }
+.prompt { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 0 28px; height: 46px; }
+.prompt span { color: var(--text-3); }
+.prompt input { flex: 1; background: none; border: 0; height: 100%; outline: none; font-size: 14px; }
+.prompt input::placeholder { color: var(--text-3); }
+.prompt:focus-within { background: var(--surface); }
+
+/* ---------- canvases ---------- */
+canvas { display: block; width: 100%; }
+.sensor canvas { height: 64px; }
+.net { display: flex; flex-direction: column; min-height: 0; }
+.net canvas { flex: 1; min-height: 220px; }
+.timeline canvas { height: clamp(118px, 17vh, 210px); cursor: ew-resize; touch-action: none; border-radius: 2px; }
+.timeline canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+@media (max-width: 1050px) {
+  body { overflow: auto; height: auto; grid-template-rows: 56px auto; }
+  .layout { grid-template-columns: 1fr; grid-template-rows: auto; }
+  .stage, .console, .viz { grid-column: 1; grid-row: auto; border-right: 0; }
+  .console { height: 320px; }
+  .net canvas { min-height: 340px; }
+  .bar .brand span { display: none; }
+}
+@media (max-height: 720px) and (min-width: 1051px) {
+  .stage { padding: 16px 28px 16px; }
+  .digit { font-size: 15vh; }
+  .votes { --bar-h: 38px; margin-top: 12px; }
+  .metrics { margin-top: 12px; }
+  .metrics dd { font-size: 18px; }
+  .actions { margin-top: 14px; }
+  .btn { height: 36px; }
+  .viz { gap: 12px; padding-top: 16px; }
+  .timeline canvas { height: 100px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><b>AirPen</b><span>Spiking neural network on PYNQ-Z2</span></div>
+  <nav class="views" aria-label="View">
+    <button id="tabDemo" aria-pressed="true">Demo</button>
+    <button id="tabCollect" aria-pressed="false">Collect</button>
+  </nav>
+  <div class="bar-right">
+    <span id="problem" class="problem" role="status"></span>
+    <span><span class="k">Engine</span><span id="engine">Connecting</span></span>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- answer / collect -->
+  <section class="stage" aria-label="Result">
+    <div id="demoView">
+      <div class="answer">
+        <div id="digit" class="digit num" aria-hidden="true">?</div>
+        <div class="answer-text">
+          <div id="answerBig" class="big" aria-live="polite">Connecting to the board</div>
+          <div id="answerSmall" class="small"></div>
+          <div id="rec" class="rec hide"><i></i></div>
+        </div>
+      </div>
+      <div id="votes" class="votes num" aria-label="Output votes"></div>
+      <dl class="metrics num">
+        <div><dt>Work skipped</dt><dd id="mSkip">-</dd></div>
+        <div><dt id="lCore">FPGA time</dt><dd id="mCore">-</dd></div>
+        <div><dt id="lArm">ARM time</dt><dd id="mArm">-</dd></div>
+        <div><dt>Input spikes</dt><dd id="mSpk">-</dd></div>
+      </dl>
+      <div class="actions">
+        <button id="btnWrite" class="btn primary">Write <kbd>Space</kbd></button>
+        <button id="btnReplay" class="btn">Replay <kbd>R</kbd></button>
+        <button id="btnAuto" class="btn" aria-pressed="false">Hands-free <kbd>H</kbd></button>
+      </div>
+    </div>
+
+    <div id="collectView" class="hide">
+      <div class="field">
+        <label for="name">Your name</label>
+        <input id="name" maxlength="16" autocomplete="off" placeholder="For example, ram">
+      </div>
+      <div class="target-row">
+        <div id="target" class="target num">0</div>
+        <div class="answer-text">
+          <div id="collectBig" class="big">Write this digit</div>
+          <div id="collectSmall" class="small">Press space, write while the bar fills</div>
+          <div id="rec2" class="rec hide"><i></i></div>
+        </div>
+      </div>
+      <div id="tally" class="tally num"></div>
+      <div class="actions">
+        <button id="btnRec" class="btn primary">Record <kbd>Space</kbd></button>
+        <button id="btnUndo" class="btn">Undo last</button>
+        <a id="btnZip" class="btn" href="/api/recordings.zip">Download recordings</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- console -->
+  <section class="console" aria-label="Console">
+    <div class="console-head"><h2>Console</h2><p>Type <strong>help</strong> for commands</p></div>
+    <ol id="log" class="log" role="log" aria-live="polite"></ol>
+    <form id="prompt" class="prompt" autocomplete="off">
+      <span aria-hidden="true">›</span>
+      <label for="cmd" class="sr-only">Command</label>
+      <input id="cmd" placeholder="write, replay, auto, collect, help" spellcheck="false">
+    </form>
+  </section>
+
+  <!-- network -->
+  <section class="viz" aria-label="Network activity">
+    <div class="sensor">
+      <div class="head"><h2>Motion</h2><p>Acceleration above, rotation below</p></div>
+      <canvas id="cvSensor"></canvas>
+    </div>
+    <div class="net">
+      <div class="head"><h2>Network</h2><p id="netCaption"></p></div>
+      <canvas id="cvNet" aria-label="Spikes moving through the network"></canvas>
+    </div>
+    <div class="timeline">
+      <div class="head"><h2>Spikes over time</h2><p>Hover or use arrow keys to move through time</p></div>
+      <canvas id="cvTime" tabindex="0" aria-label="Spike timeline. Left and right arrows move through time."></canvas>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const COL = { bg: css("--bg"), surface: css("--surface"), line: css("--line"), line2: css("--line-2"), dot: css("--dot"),
+  text: css("--text"), text2: css("--text-2"), text3: css("--text-3"), accent: css("--accent"),
+  accentInk: css("--accent-ink") };
+const RATE = 50;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const IN_NAMES = ["ax +", "ax -", "ay +", "ay -", "az +", "az -", "gx +", "gx -", "gy +", "gy -", "gz +", "gz -"];
+
+const S = {
+  info: null, labels: [], T: 100, nHid: 64,
+  view: "demo", busy: false, auto: false,
+  res: null, t: 0, scrub: null, playing: false,
+  seenId: null, lastCount: 0, errors: 0, errTime: 0, connected: false,
+  liveIn: new Float32Array(12), liveRef: null, liveSamples: [], progress: null,
+  target: 0, history: [], hIdx: -1,
+};
+
+/* ================= helpers ================= */
+function fit(cv) {
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const g = cv.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0);
+  return [g, r.width, r.height];
+}
+const now = () => new Date().toTimeString().slice(0, 8);
+const ms = v => v == null ? "-" : v < 1 ? `${Math.round(v * 1000)}<small>µs</small>` : `${v.toFixed(v < 10 ? 2 : 1)}<small>ms</small>`;
+function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+async function api(path, body) {
+  const opt = body === undefined ? {} : { method: "POST", body: JSON.stringify(body) };
+  const r = await fetch(path, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+
+/* ================= console ================= */
+function log(html, cls = "") {
+  const li = document.createElement("li");
+  if (cls) li.className = cls;
+  li.innerHTML = `<time class="num">${now()}</time><span>${html}</span>`;
+  const el = $("log"); el.appendChild(li);
+  while (el.children.length > 120) el.removeChild(el.firstChild);
+  el.scrollTop = el.scrollHeight;
+}
+const HELP = [
+  ["write", "record one digit (Space)"], ["replay", "run a stored recording (R)"],
+  ["auto", "hands-free on or off (H)"], ["collect", "switch to data collection"],
+  ["demo", "back to the demo"], ["info", "about the network"], ["clear", "empty the console"],
+];
+function runCommand(raw) {
+  const line = raw.trim(); if (!line) return;
+  S.history.push(line); S.hIdx = S.history.length;
+  log(escapeHtml(line), "cmd");
+  const [c, ...rest] = line.toLowerCase().split(/\s+/);
+  if (c === "help" || c === "?") {
+    const li = HELP.map(([k, v]) => `<b>${k}</b><span>${v}</span>`).join("");
+    log(`<span class="help">${li}</span>`);
+  } else if (c === "write" || c === "w") record(false);
+  else if (c === "replay" || c === "r") replay();
+  else if (c === "auto" || c === "h") setAuto(rest[0] ? rest[0] === "on" : !S.auto);
+  else if (c === "collect") { if (rest[0]) { $("name").value = rest[0]; saveName(); } setView("collect"); }
+  else if (c === "demo") setView("demo");
+  else if (c === "clear") $("log").innerHTML = "";
+  else if (c === "info") info();
+  else log(`Unknown command <strong>${escapeHtml(c)}</strong>. Type help.`);
+}
+function info() {
+  const m = S.info.model;
+  log(`<strong>${m.classes.length}</strong> classes, <strong>${m.n_hid}</strong> hidden neurons, <strong>${m.seconds.toFixed(1)} s</strong> window`);
+  if (m.int8_acc != null) log(`Test accuracy <strong>${m.int8_acc.toFixed(1)}%</strong> (8-bit)`);
+  if (m.note) log(/synthetic/.test(m.note) ? "Trained on simulated pen strokes" : `Trained on ${escapeHtml(m.note)}`);
+}
+
+/* ================= state + actions ================= */
+function setBusy(b) {
+  S.busy = b;
+  for (const id of ["btnWrite", "btnReplay", "btnRec", "btnUndo"]) $(id).disabled = b || (id === "btnWrite" && S.auto);
+}
+function setView(v) {
+  if (S.busy || v === S.view) return;
+  S.view = v;
+  $("tabDemo").setAttribute("aria-pressed", v === "demo");
+  $("tabCollect").setAttribute("aria-pressed", v === "collect");
+  $("demoView").classList.toggle("hide", v !== "demo");
+  $("collectView").classList.toggle("hide", v !== "collect");
+  if (v === "collect" && S.auto) setAuto(false);
+  if (v === "collect") { log("Collect mode. Records are saved on the board."); if (!$("name").value) $("name").focus(); }
+}
+function setRecording(on) {
+  for (const id of ["rec", "rec2"]) $(id).classList.toggle("hide", !on);
+  if (!on) for (const id of ["rec", "rec2"]) $(id).firstElementChild.style.width = "0";
+}
+
+async function record(collect) {
+  if (S.busy) { log("Busy recording."); return; }
+  if (S.auto && !collect) { log("Hands-free is on. Just write."); return; }
+  if (collect && !$("name").value.trim()) { $("name").focus(); log("Type your name first.", "warn"); return; }
+  setBusy(true); setRecording(true);
+  const big = collect ? $("collectBig") : $("answerBig"), small = collect ? $("collectSmall") : $("answerSmall");
+  big.textContent = "Start writing"; small.textContent = "Recording begins when the pen moves";
+  if (!collect) $("digit").className = "digit num";   // the last answer dims while you write
+  try {
+    // Both views start the 3 s window when the pen starts moving, exactly like the training recordings
+    const body = collect ? { label: S.target, save: true, name: $("name").value.trim(), wait_motion: true } : { wait_motion: true };
+    const res = await api("/api/record", body);
+    S.seenId = res.id;
+    show(res, collect);
+  } catch (e) {
+    if (/no pen movement/i.test(e.message)) {
+      log("No movement in 15 s. Press space and write.");
+      big.textContent = collect ? "Write this digit" : "Press space, then write"; small.textContent = "Nothing was recorded";
+      return;
+    }
+    const busy = /busy/i.test(e.message);
+    log(busy ? "Busy recording." : /sensor/i.test(e.message) ? "Recording failed. Check the sensor wires." : `Recording failed: ${escapeHtml(e.message)}`, "warn");
+    big.textContent = busy ? "Busy" : "Recording failed"; small.textContent = busy ? "Try again in a moment" : "Check the sensor wires";
+  } finally { setRecording(false); setBusy(false); }
+}
+
+async function replay() {
+  if (S.busy) return;
+  setBusy(true);
+  try { const res = await api("/api/replay", {}); S.seenId = res.id; show(res, false); }
+  catch (e) { log(escapeHtml(e.message), "warn"); }
+  finally { setBusy(false); }
+}
+
+async function setAuto(on) {
+  try { S.auto = (await api("/api/auto", { on })).auto; }
+  catch (e) { log(escapeHtml(e.message), "warn"); return; }
+  const b = $("btnAuto");
+  b.setAttribute("aria-pressed", S.auto);
+  b.innerHTML = S.auto ? "Hands-free on <kbd>H</kbd>" : "Hands-free <kbd>H</kbd>";
+  $("btnWrite").disabled = S.auto || S.busy;
+  log(S.auto ? "Hands-free on. Write whenever you like." : "Hands-free off.");
+  if (S.auto) { $("answerBig").textContent = "Write whenever you like"; $("answerSmall").textContent = "Recording starts when the pen moves"; }
+  else idleText();
+}
+function idleText() {
+  if (!S.res) { $("answerBig").textContent = "Press space, then write"; $("answerSmall").textContent = "Any digit from 0 to 9, in one stroke"; }
+}
+
+/* ================= results ================= */
+function show(res, collect) {
+  S.res = res;
+  res.hid_total = new Array(S.nHid).fill(0);
+  for (const row of res.hid_raster) for (let i = 0; i < row.length; i++) res.hid_total[i] += row[i];
+  const counts = res.counts, total = counts.reduce((a, b) => a + b, 0);
+  const order = counts.map((c, i) => [c, i]).sort((a, b) => b[0] - a[0]);
+  const name = S.labels[res.digit];
+
+  // console: what happened now; the answer is logged when the reveal lands
+  const what = res.replay ? `Stored recording of <strong>${escapeHtml(res.true_label)}</strong>`
+    : res.auto ? "Pen moved. Recorded" : `Recorded ${(S.T / RATE).toFixed(1)} s`;
+  log(`${what}, ${res.in_spikes} input spikes`);
+  const report = () => {
+    if (total === 0) log("No output spikes. Write bigger or faster.", "warn");
+    else log(`Answer <span class="acc">${escapeHtml(name)}</span> with ${order[0][0]} of ${total} votes`);
+    if (res.replay) log(res.true_label === name ? "Correct" : `Expected ${escapeHtml(res.true_label)}`, res.true_label === name ? "" : "warn");
+    log(`Skipped <strong>${res.skipped_pct.toFixed(1)}%</strong> of additions`);
+    if (res.core_ms != null) log(`FPGA <strong>${fmt(res.core_ms)}</strong>, ARM <strong>${fmt(res.arm_ms)}</strong>, ${Math.round(res.arm_ms / res.core_ms)}× faster`);
+    else log(`${escapeHtml(res.engine)} took <strong>${fmt(res.arm_ms)}</strong>`);
+    if (res.agree === true) log("FPGA matches the software model");
+    if (res.agree === false) log("FPGA differs from the software model", "warn");
+    if (collect) log(`Saved ${escapeHtml(res.saved_as || "")}`);
+  };
+  if (collect) { updateTally(res.saved); pickTarget(res.saved); }
+
+  // metrics
+  $("mSkip").innerHTML = `${res.skipped_pct.toFixed(1)}<small>%</small>`;
+  $("mCore").innerHTML = res.core_ms == null ? String(res.hid_spikes) : ms(res.core_ms);
+  $("mArm").innerHTML = ms(res.arm_ms);
+  $("mSpk").textContent = res.in_spikes;
+
+  // the reveal: replay the real spikes, votes build up, then the answer locks in
+  const finish = () => {
+    S.playing = false; S.t = S.T;
+    report();
+    const d = $("digit");
+    d.textContent = total ? name : "?";
+    d.className = "digit num final" + (String(name).length > 1 ? " wide" : "");
+    S.answer = [total ? (res.replay ? `Stored ${res.true_label}, answered ${name}` : `It's ${name}`) : "No answer",
+      total ? `${order[0][0]} of ${total} votes, runner-up ${S.labels[order[1][1]]}` : "Write bigger or faster"];
+    [$("answerBig").textContent, $("answerSmall").textContent] = S.answer;
+    drawAll();
+  };
+  if (collect) { $("collectBig").textContent = "Write this digit"; $("collectSmall").textContent = `Saved. The model said ${name}`; }
+  if (reduceMotion) { finish(); return; }
+  S.playing = true; S.t = 0;
+  const t0 = performance.now(), dur = 1500;
+  $("answerBig").textContent = "Counting votes"; $("answerSmall").textContent = "";
+  const step = tNow => {
+    if (S.res !== res) return;
+    const k = Math.min(1, (tNow - t0) / dur);
+    S.t = k * S.T;
+    if (k < 1) { drawAll(); requestAnimationFrame(step); } else finish();
+  };
+  requestAnimationFrame(step);
+}
+const fmt = v => v < 1 ? `${Math.round(v * 1000)} µs` : `${v.toFixed(v < 10 ? 2 : 1)} ms`;
+
+/* votes for the current time t */
+function countsAt(t) {
+  const n = S.labels.length, c = new Array(n).fill(0);
+  if (!S.res) return c;
+  const R = S.res.out_raster, end = Math.min(R.length, Math.floor(t));
+  for (let s = 0; s < end; s++) for (let o = 0; o < n; o++) c[o] += R[s][o];
+  return c;
+}
+function renderVotes() {
+  const n = S.labels.length;
+  const t = S.scrub != null ? S.scrub : S.t;
+  const c = countsAt(t), final = S.res ? S.res.counts : null;
+  const max = final ? Math.max(1, ...final) : 1;
+  const lead = c.indexOf(Math.max(...c));
+  const done = S.res && !S.playing && S.scrub == null;
+  const el = $("votes"), barH = parseFloat(getComputedStyle(el).getPropertyValue("--bar-h")) || 52;
+  if (el.children.length !== n) {
+    el.style.setProperty("--n", n);
+    el.innerHTML = S.labels.map(l => `<div class="vote"><span class="c">0</span><div class="bar-wrap"><div class="b"></div></div><span class="l">${escapeHtml(l)}</span></div>`).join("");
+  }
+  [...el.children].forEach((v, i) => {
+    v.querySelector(".c").textContent = S.res ? c[i] : "";
+    v.querySelector(".b").style.height = `${(c[i] / max) * barH}px`;
+    v.classList.toggle("win", !!done && i === S.res.digit && c[i] > 0);
+    v.classList.toggle("lead", !done && S.res && i === lead && c[i] > 0);
+  });
+  if (S.res && !done) {   // the running leader, shown faintly while the votes come in
+    const d = $("digit");
+    d.className = "digit num tentative";
+    d.textContent = Math.max(...c) > 0 ? S.labels[lead] : "?";
+  } else if (done && !S.busy) {   // back from scrubbing: the settled answer
+    const d = $("digit"), name = S.labels[S.res.digit];
+    d.textContent = final.some(v => v > 0) ? name : "?";
+    d.className = "digit num final" + (name.length > 1 ? " wide" : "");
+  }
+}
+
+/* ================= network graph ================= */
+function netLayout(W, H) {
+  const n = S.labels.length, top = 10, bottom = 10, h = H - top - bottom;
+  const inX = 58, outX = W - 64, hx0 = 132, hx1 = outX - 70;
+  const rows = Array.from({ length: n }, () => []);
+  (S.info.hid_order || []).forEach(h0 => rows[S.info.hid_pref[h0]].push(h0));
+  const maxRow = Math.max(1, ...rows.map(r => r.length));
+  const dx = Math.min(30, (hx1 - hx0) / maxRow);
+  const pos = new Array(S.nHid);
+  rows.forEach((r, k) => {
+    const y = top + (k + 0.5) * h / n;
+    r.forEach((hid, j) => { pos[hid] = [hx1 - j * dx, y]; });   // rows end next to their output
+  });
+  const inY = i => top + (i + 0.5) * h / 12;
+  const outY = k => top + (k + 0.5) * h / n;
+  return { inX, outX, hx0, hx1, pos, inY, outY, rows };
+}
+
+function activity(R, t, width = 7) {
+  // how bright each neuron is at time t: 1 at a spike, fading over a few steps
+  const out = new Float32Array(R[0] ? R[0].length : 0);
+  const end = Math.min(R.length - 1, Math.floor(t));
+  for (let s = Math.max(0, end - width); s <= end; s++) {
+    const a = Math.exp(-(t - s) / 2.2);
+    const row = R[s];
+    for (let i = 0; i < row.length; i++) if (row[i] && a > out[i]) out[i] = a;
+  }
+  return out;
+}
+
+function drawNet() {
+  const [g, W, H] = fit($("cvNet"));
+  g.clearRect(0, 0, W, H);
+  if (!S.info) return;
+  const L = netLayout(W, H), n = S.labels.length;
+  const z = Math.max(1, Math.min(1.45, (H - 20) / n / 36));   // bigger dots on big screens
+  const t = S.scrub != null ? S.scrub : S.t;
+  const res = S.res, done = res && !S.playing && S.scrub == null;
+  const inA = res && !done ? activity(res.in_raster, t, 4) : new Float32Array(12);
+  const hidA = res && !done ? activity(res.hid_raster, t) : new Float32Array(S.nHid);
+  const outA = res && !done ? activity(res.out_raster, t, 5) : new Float32Array(n);
+  const fired = done ? S.res.hid_total : null;   // after the reveal: who took part
+  for (let i = 0; i < 12; i++) inA[i] = Math.max(inA[i], S.liveIn[i]);   // the pen, live
+  const counts = countsAt(t);
+
+  // row guides: each row of hidden neurons votes for the output on its right
+  g.lineWidth = 1;
+  for (let k = 0; k < n; k++) {
+    const y = L.outY(k), r = L.rows[k];
+    const x0 = r.length ? L.pos[r[r.length - 1]][0] : L.hx1;
+    g.strokeStyle = done && k === res.digit ? "rgba(255,138,61,.35)" : COL.line2;
+    g.beginPath(); g.moveTo(x0, y); g.lineTo(L.outX - 11 * z - 1, y); g.stroke();
+  }
+
+  // inputs -> the hidden neurons they push hardest, while the input is spiking
+  for (let i = 0; i < 12; i++) {
+    if (inA[i] < 0.3) continue;
+    g.strokeStyle = `rgba(236,238,241,${0.16 * inA[i]})`;
+    for (const h0 of S.info.in_targets[i]) {
+      const p = L.pos[h0]; if (!p) continue;
+      g.beginPath(); g.moveTo(L.inX + 7, L.inY(i));
+      g.bezierCurveTo(L.inX + 60, L.inY(i), p[0] - 60, p[1], p[0], p[1]); g.stroke();
+    }
+  }
+  // hidden -> output streaks while a hidden neuron fires
+  for (let h0 = 0; h0 < S.nHid; h0++) {
+    if (hidA[h0] < 0.25 || !L.pos[h0]) continue;
+    const [x, y] = L.pos[h0], k = S.info.hid_pref[h0];
+    g.strokeStyle = `rgba(236,238,241,${0.18 * hidA[h0]})`;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(L.outX - 11 * z - 1, L.outY(k)); g.stroke();
+  }
+
+  // input nodes
+  g.font = "500 11px Geist, system-ui, sans-serif"; g.textAlign = "right"; g.textBaseline = "middle";
+  for (let i = 0; i < 12; i++) {
+    const y = L.inY(i), a = inA[i];
+    g.fillStyle = a > 0.05 ? mix(COL.dot, COL.text, a) : COL.dot;
+    g.beginPath(); g.arc(L.inX, y, (4 + 1.5 * a) * z, 0, 7); g.fill();
+    g.fillStyle = a > 0.3 ? COL.text2 : COL.text3; g.fillText(IN_NAMES[i], L.inX - 12, y);
+  }
+  // hidden neurons
+  for (let h0 = 0; h0 < S.nHid; h0++) {
+    const p = L.pos[h0]; if (!p) continue;
+    let a = hidA[h0], fill;
+    if (fired) {
+      a = Math.min(1, fired[h0] / 4);
+      fill = !a ? COL.dot : S.info.hid_pref[h0] === res.digit ? mix(COL.dot, COL.accent, 0.35 + 0.65 * a) : mix(COL.dot, COL.text3, a);
+    } else fill = a > 0.05 ? mix(COL.dot, COL.text, a) : COL.dot;
+    g.fillStyle = fill;
+    g.beginPath(); g.arc(p[0], p[1], (2.6 + 1.6 * (fired ? a * 0.5 : a)) * z, 0, 7); g.fill();
+  }
+  // outputs
+  g.textAlign = "center";
+  for (let k = 0; k < n; k++) {
+    const y = L.outY(k), a = outA[k], win = done && k === res.digit;
+    g.fillStyle = win ? COL.accent : a > 0.05 ? mix(COL.surface, COL.text, a * 0.9) : COL.bg;
+    g.strokeStyle = win ? COL.accent : a > 0.05 ? COL.text2 : COL.line;
+    g.lineWidth = 1.5;
+    g.beginPath(); g.arc(L.outX, y, 11 * z, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = win ? COL.accentInk : a > 0.5 ? COL.bg : COL.text2;
+    g.font = `600 ${Math.round(12 * z)}px Geist, system-ui, sans-serif`;
+    g.fillText(S.labels[k], L.outX, y + 0.5);
+    g.textAlign = "left"; g.font = "500 12px Geist, system-ui, sans-serif";
+    g.fillStyle = win ? COL.accent : COL.text3;
+    if (res) g.fillText(counts[k], L.outX + 9 + 11 * z, y + 0.5);
+    g.textAlign = "center";
+  }
+}
+function mix(a, b, k) {
+  const pa = hex(a), pb = hex(b);
+  return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * Math.min(1, k))).join(",")})`;
+}
+function hex(c) { c = c.replace("#", ""); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); }
+
+/* ================= timeline ================= */
+function timeLayout(W, H) { return { left: 42, right: 12, top: 4, bottom: 18, w: W - 54, h: H - 22 }; }
+function drawTime() {
+  const [g, W, H] = fit($("cvTime"));
+  g.clearRect(0, 0, W, H);
+  if (!S.info) return;
+  const L = timeLayout(W, H), n = S.labels.length, T = S.T, dx = L.w / T;
+  const bands = [["in", 12, .2], ["hidden", S.nHid, .56], ["out", n, .24]];
+  const gap = 5, usable = L.h - gap * 2;
+  const t = S.scrub != null ? S.scrub : S.t;
+  const res = S.res;
+  let y = L.top;
+  g.font = "500 11px Geist, system-ui, sans-serif"; g.textBaseline = "middle"; g.textAlign = "right";
+  for (const [name, rows, frac] of bands) {
+    const bh = usable * frac, rh = bh / rows;
+    g.fillStyle = COL.line2; g.fillRect(L.left, y, L.w, bh);
+    g.fillStyle = COL.text3; g.fillText(name, L.left - 8, y + bh / 2);
+    if (res) {
+      const R = name === "in" ? res.in_raster : name === "hidden" ? res.hid_raster : res.out_raster;
+      const upto = Math.min(R.length, S.playing ? Math.ceil(t) : R.length);
+      for (let s = 0; s < upto; s++) {
+        const row = R[s];
+        for (let r = 0; r < rows; r++) {
+          const src = name === "hidden" ? S.info.hid_order[r] : r;
+          if (!row[src]) continue;
+          const past = s <= t;
+          if (name === "out") g.fillStyle = src === res.digit ? COL.accent : COL.text3;
+          else if (name === "in") g.fillStyle = src % 2 ? COL.text3 : COL.text;
+          else g.fillStyle = COL.text2;
+          g.globalAlpha = past ? 1 : 0.35;
+          g.fillRect(L.left + s * dx, y + r * rh, Math.max(1.2, dx * 0.8), Math.max(1.2, rh * 0.85));
+        }
+      }
+      g.globalAlpha = 1;
+    }
+    y += bh + gap;
+  }
+  // seconds
+  g.fillStyle = COL.text3; g.textBaseline = "alphabetic";
+  const secs = T / RATE;
+  for (let s = 0; s <= secs + 1e-6; s += 0.5) {
+    g.textAlign = s === 0 ? "left" : Math.abs(s - secs) < 1e-6 ? "right" : "center";
+    g.fillText(`${s.toFixed(1)} s`, L.left + (s / secs) * L.w, H - 3);
+  }
+  // playhead
+  if (res && (S.playing || S.scrub != null)) {
+    const x = L.left + Math.min(T, t) * dx;
+    g.fillStyle = COL.text; g.fillRect(x - 0.5, L.top, 1.5, L.h);
+  }
+}
+function scrubFrom(ev) {
+  if (!S.res || S.playing) return;
+  const r = $("cvTime").getBoundingClientRect(), L = timeLayout(r.width, r.height);
+  const x = Math.max(0, Math.min(L.w, ev.clientX - r.left - L.left));
+  S.scrub = (x / L.w) * S.T;
+  drawAll();
+  const c = countsAt(S.scrub), best = Math.max(...c), k = c.indexOf(best);
+  $("answerBig").textContent = `At ${(S.scrub / RATE).toFixed(2)} s`;
+  $("answerSmall").textContent = best ? `${S.labels[k]} leads with ${best} votes` : "No votes yet";
+}
+function endScrub() {
+  if (S.scrub == null) return;
+  S.scrub = null; drawAll();
+  if (S.answer) [$("answerBig").textContent, $("answerSmall").textContent] = S.answer;
+}
+$("cvTime").addEventListener("pointermove", scrubFrom);
+$("cvTime").addEventListener("pointerdown", scrubFrom);
+$("cvTime").addEventListener("pointerleave", endScrub);
+$("cvTime").addEventListener("blur", endScrub);
+$("cvTime").addEventListener("keydown", e => {
+  if (!S.res || S.playing || !["ArrowLeft", "ArrowRight", "Home", "End", "Escape"].includes(e.key)) return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.key === "Escape") return endScrub();
+  const r = $("cvTime").getBoundingClientRect(), L = timeLayout(r.width, r.height);
+  let t = S.scrub == null ? S.T / 2 : S.scrub;
+  t = e.key === "Home" ? 0 : e.key === "End" ? S.T : t + (e.key === "ArrowLeft" ? -5 : 5);
+  t = Math.max(0, Math.min(S.T, t));
+  scrubFrom({ clientX: r.left + L.left + (t / S.T) * L.w });
+});
+
+/* ================= sensor strip ================= */
+function drawSensor() {
+  const [g, W, H] = fit($("cvSensor"));
+  g.clearRect(0, 0, W, H);
+  const smp = S.liveSamples, n = 150, h = H / 2;
+  const lsb = S.info ? S.info.sensor : { accel_lsb_per_g: 8192, gyro_lsb_per_dps: 65.5 };
+  const halves = [[0, 0.6 * lsb.accel_lsb_per_g], [3, 150 * lsb.gyro_lsb_per_dps]];
+  if (S.progress != null) {   // the window being recorded
+    const w = Math.min(1, S.progress) * S.T * (W / (n - 1));
+    g.fillStyle = "rgba(255,138,61,.10)"; g.fillRect(W - w, 0, w, H);
+    g.fillStyle = COL.accent; g.fillRect(W - w, 0, 1.5, H);
+  }
+  halves.forEach(([a0, scale], k) => {
+    const y0 = k * h + h / 2;
+    g.fillStyle = COL.line2; g.fillRect(0, y0, W, 1);
+    for (let ax = a0; ax < a0 + 3; ax++) {
+      let mean = 0; for (const s of smp) mean += s[ax]; mean /= Math.max(1, smp.length);
+      g.strokeStyle = [COL.text, COL.text2, COL.text3][ax - a0]; g.lineWidth = 1.3;
+      g.beginPath();
+      smp.forEach((s, i) => {
+        const x = W - (smp.length - 1 - i) * (W / (n - 1));
+        const y = Math.max(k * h + 1, Math.min((k + 1) * h - 1, y0 - (s[ax] - mean) / scale * h * 0.9));
+        i ? g.lineTo(x, y) : g.moveTo(x, y);
+      });
+      g.stroke();
+    }
+  });
+}
+
+function drawAll() { drawNet(); drawTime(); renderVotes(); }
+
+/* ================= collect ================= */
+const GOAL = 40;
+function updateTally(saved) {
+  S.info.saved = saved;
+  $("tally").innerHTML = S.labels.map((l, i) => `<button class="cell${saved[i] >= GOAL ? " done" : ""}" data-i="${i}" aria-pressed="${i === S.target}">
+      <b>${escapeHtml(l)}</b><span>${saved[i]} of ${GOAL}</span><i><s style="width:${Math.min(100, 100 * saved[i] / GOAL)}%"></s></i></button>`).join("");
+  [...$("tally").children].forEach(b => b.onclick = () => { S.target = +b.dataset.i; $("target").textContent = S.labels[S.target]; updateTally(S.info.saved); });
+}
+function pickTarget(saved) {
+  const min = Math.min(...saved);
+  const opts = saved.map((c, i) => [c, i]).filter(x => x[0] === min).map(x => x[1]);
+  S.target = opts[Math.floor(Math.random() * opts.length)];
+  $("target").textContent = S.labels[S.target];
+  updateTally(saved);
+}
+function saveName() { try { localStorage.setItem("airpen_name", $("name").value); } catch (e) {} }
+$("name").addEventListener("input", saveName);
+try { $("name").value = localStorage.getItem("airpen_name") || ""; } catch (e) {}
+$("btnUndo").onclick = async () => {
+  try { const r = await api("/api/undo", {}); log(r.removed ? `Removed ${escapeHtml(r.removed)}` : "Nothing to undo"); updateTally(r.saved); }
+  catch (e) { log(escapeHtml(e.message), "warn"); }
+};
+
+/* ================= wiring ================= */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button, a.btn");
+  if (b && e.detail > 0) b.blur();
+});
+$("tabDemo").onclick = () => setView("demo");
+$("tabCollect").onclick = () => setView("collect");
+$("btnWrite").onclick = () => record(false);
+$("btnRec").onclick = () => record(true);
+$("btnReplay").onclick = () => replay();
+$("btnAuto").onclick = () => setAuto(!S.auto);
+$("prompt").addEventListener("submit", e => { e.preventDefault(); const v = $("cmd").value; $("cmd").value = ""; runCommand(v); });
+$("cmd").addEventListener("keydown", e => {
+  if (e.key === "ArrowUp" && S.history.length) { S.hIdx = Math.max(0, S.hIdx - 1); $("cmd").value = S.history[S.hIdx]; e.preventDefault(); }
+  if (e.key === "ArrowDown" && S.history.length) { S.hIdx = Math.min(S.history.length, S.hIdx + 1); $("cmd").value = S.history[S.hIdx] || ""; e.preventDefault(); }
+  if (e.key === "Escape") $("cmd").blur();
+});
+document.addEventListener("keydown", e => {
+  const el = document.activeElement, typing = ["INPUT", "TEXTAREA"].includes(el.tagName);
+  if (typing || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if ((e.code === "Space" || e.key === "Enter") && (el.tagName === "BUTTON" || el.tagName === "A")) return;
+  if (e.code === "Space") { e.preventDefault(); record(S.view === "collect"); }
+  else if (e.key === "r" || e.key === "R") replay();
+  else if ((e.key === "h" || e.key === "H") && S.view === "demo") setAuto(!S.auto);
+  else if (e.key === "/") { e.preventDefault(); $("cmd").focus(); }
+});
+window.addEventListener("resize", () => { drawAll(); drawSensor(); });
+
+/* live: sensor strip, recording progress, hands-free results, live input spikes */
+async function poll() {
+  try {
+    const r = await api("/api/live");
+    if (!S.connected) { if (S.lost) log("Board back"); S.connected = true; S.lost = false; $("problem").textContent = ""; }
+    if (r.sensor_error === "sensor back" && S.lastSensorErr !== "sensor back") log("Sensor back. Carry on.");
+    S.lastSensorErr = r.sensor_error;
+    if (r.sensor_errors > S.errors) { S.errTime = Date.now(); if (Date.now() - (S.warned || 0) > 5000) { log("Sensor not responding" + (r.sensor_error ? ": " + escapeHtml(r.sensor_error) : ""), "warn"); S.warned = Date.now(); } }
+    S.errors = r.sensor_errors;
+    $("problem").textContent = Date.now() - S.errTime < 2500 ? "Sensor not responding" : "";
+    // live encoder: new samples -> input spikes, same rule as the FPGA
+    const fresh = Math.min(r.samples.length, Math.max(0, r.count - S.lastCount));
+    S.lastCount = r.count;
+    const th = S.info ? S.info.enc_thresh : null;
+    for (let i = 0; i < 12; i++) S.liveIn[i] *= 0.6;
+    if (th) for (const s of r.samples.slice(r.samples.length - fresh)) {
+      if (!S.liveRef) { S.liveRef = s.slice(); continue; }
+      for (let a = 0; a < 6; a++) {
+        const d = s[a] - S.liveRef[a];
+        if (d >= th[a]) { S.liveIn[2 * a] = 1; S.liveRef[a] = s[a]; }
+        else if (d <= -th[a]) { S.liveIn[2 * a + 1] = 1; S.liveRef[a] = s[a]; }
+      }
+    }
+    S.liveSamples = r.samples; S.progress = r.progress;
+    if (r.progress != null) {
+      for (const id of ["rec", "rec2"]) $(id).firstElementChild.style.width = `${Math.min(100, r.progress * 100)}%`;
+      const left = Math.max(0, (1 - r.progress) * S.T / RATE);
+      const small = S.view === "collect" ? $("collectSmall") : $("answerSmall");
+      if (S.busy || S.auto) small.textContent = `${left.toFixed(1)} s left`;
+      if (S.busy) (S.view === "collect" ? $("collectBig") : $("answerBig")).textContent = "Recording";
+      if (S.auto && !S.busy) { $("answerBig").textContent = "Recording"; setRecording(true); }
+    } else if (S.auto && !S.busy) setRecording(false);
+    if (S.seenId === null) S.seenId = r.result_id;   // results from before this page loaded stay old
+    if (r.result_id > S.seenId) {        // a hands-free result
+      const res = await api("/api/result");
+      S.seenId = res.id || r.result_id;
+      if (res.counts) show(res, false);
+    }
+    drawSensor();
+    if (!S.playing) drawNet();
+  } catch (e) {
+    if (S.connected) log("Lost the board. Retrying.", "warn");
+    S.connected = false; S.lost = true; $("problem").textContent = "Board not reachable";
+  }
+  setTimeout(poll, S.connected ? 80 : 1000);
+}
+
+(async function init() {
+  try { await document.fonts.ready; } catch (e) {}
+  try { S.info = await api("/api/info"); }
+  catch (e) { $("answerBig").textContent = "Board not reachable"; $("answerSmall").textContent = "Is the dashboard running?"; log("Board not reachable", "warn"); setTimeout(init, 2000); return; }
+  S.labels = S.info.labels; S.T = S.info.model.T; S.nHid = S.info.model.n_hid; S.t = S.T;
+  $("engine").textContent = S.info.engine;
+  if (S.info.mode !== "airpen") { $("lCore").textContent = "Hidden spikes"; $("lArm").textContent = "Software time"; }
+  if (S.info.auto) { S.auto = true; $("btnAuto").setAttribute("aria-pressed", "true"); $("btnAuto").innerHTML = "Hands-free on <kbd>H</kbd>"; }
+  $("netCaption").textContent = `12 inputs, ${S.nHid} hidden, ${S.labels.length} outputs. Each row votes for the digit on its right.`;
+  $("digit").textContent = "?"; idleText();
+  pickTarget(S.info.saved);
+  log(`Connected. Engine: <strong>${escapeHtml(S.info.engine)}</strong>`);
+  log("Press space and write a digit.");
+  drawAll(); poll();
+})();
+</script>
+</body>
+</html>
