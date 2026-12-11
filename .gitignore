@@ -1,0 +1,7 @@
+.Xil/
+*.runs/
+*.cache/
+*.sim/
+*.jou
+__pycache__/
+.DS_Store

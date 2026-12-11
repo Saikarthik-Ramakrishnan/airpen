@@ -1,0 +1,901 @@
+
+
+================================================================
+== Synthesis Summary Report of 'airpen_snn'
+================================================================
++ General Information: 
+    * Date:           Sun Nov 22 15:56:42 2026
+    * Version:        2025.2 (Build 6295257 on Nov 12 2025)
+    * Project:        airpen_hls
+    * Solution:       sol1 (Vivado IP Flow Target)
+    * Product family: zynq
+    * Target device:  xc7z020-clg400-1
+    
+
+* Performance & Resource Estimates: 
++-----------------------------------------------------+------+---------------+----------+---------+------+----------+---------+-----------+------+---------+----+-------------+-------------+-----+
+|                       Modules                       | Issue|               | Iteration|         | Trip |          |       Latency       |      |         |    |             |             |     |
+|                       & Loops                       | Type | Violation Type|  Latency | Interval| Count| Pipelined| (cycles)|    (ns)   | Slack|  BRAM   | DSP|      FF     |     LUT     | URAM|
++-----------------------------------------------------+------+---------------+----------+---------+------+----------+---------+-----------+------+---------+----+-------------+-------------+-----+
+|+ airpen_snn                                         |     -|              -|         -|    49611|     -|        no|    49610|  4.961e+05|  0.00|  25 (8%)|   -|  19445 (18%)|  31300 (58%)|    -|
+| + airpen_snn_Pipeline_LOAD_ENC                      |     -|              -|         -|        -|     -|       yes|        8|     80.000|  0.00|        -|   -|    201 (~0%)|     71 (~0%)|    -|
+|  o LOAD_ENC                                         |     -|              -|         2|        1|     6|       yes|        6|     60.000|  7.30|        -|   -|            -|            -|    -|
+| + airpen_snn_Pipeline_LOAD_W1_VITIS_LOOP_75_1       |     -|              -|         -|        -|     -|       yes|     1539|  1.539e+04|  0.00|        -|   -|     45 (~0%)|    147 (~0%)|    -|
+|  o LOAD_W1_VITIS_LOOP_75_1                          |     -|              -|         3|        1|  1536|       yes|     1537|  1.537e+04|  7.30|        -|   -|            -|            -|    -|
+| + airpen_snn_Pipeline_LOAD_W2_VITIS_LOOP_82_2       |     -|              -|         -|        -|     -|       yes|     2051|  2.051e+04|  0.00|        -|   -|     44 (~0%)|    150 (~0%)|    -|
+|  o LOAD_W2_VITIS_LOOP_82_2                          |     -|              -|         3|        1|  2048|       yes|     2049|  2.049e+04|  7.30|        -|   -|            -|            -|    -|
+| + airpen_snn_Pipeline_LOAD_SAMPLES                  |     -|              -|         -|        -|     -|       yes|      903|  9.030e+03|  0.00|        -|   -|     52 (~0%)|     75 (~0%)|    -|
+|  o LOAD_SAMPLES                                     |     -|              -|         3|        1|   900|       yes|      901|  9.010e+03|  7.30|        -|   -|            -|            -|    -|
+| + airpen_snn_Pipeline_WRITE_COUNTS                  |     -|              -|         -|        -|     -|       yes|       18|    180.000|  0.00|        -|   -|     73 (~0%)|    191 (~0%)|    -|
+|  o WRITE_COUNTS                                     |     -|              -|         2|        1|    16|       yes|       16|    160.000|  7.30|        -|   -|            -|            -|    -|
+| + airpen_snn_Pipeline_WRITE_IN_R                    |     -|              -|         -|        -|     -|       yes|      153|  1.530e+03|  0.00|        -|   -|     45 (~0%)|     79 (~0%)|    -|
+|  o WRITE_IN_R                                       |     -|              -|         3|        1|   150|       yes|      151|  1.510e+03|  7.30|        -|   -|            -|            -|    -|
+| + airpen_snn_Pipeline_WRITE_HID_R_VITIS_LOOP_230_5  |     -|              -|         -|        -|     -|       yes|      605|  6.050e+03|  0.00|        -|   -|    195 (~0%)|    174 (~0%)|    -|
+|  o WRITE_HID_R_VITIS_LOOP_230_5                     |     -|              -|         5|        1|   600|       yes|      603|  6.030e+03|  7.30|        -|   -|            -|            -|    -|
+| + airpen_snn_Pipeline_WRITE_OUT_R                   |     -|              -|         -|        -|     -|       yes|      153|  1.530e+03|  0.00|        -|   -|     29 (~0%)|     79 (~0%)|    -|
+|  o WRITE_OUT_R                                      |     -|              -|         3|        1|   150|       yes|      151|  1.510e+03|  7.30|        -|   -|            -|            -|    -|
+| o TIME                                              |     -|              -|       294|        -|   150|        no|    44100|  4.410e+05|  7.30|        -|   -|            -|            -|    -|
+|  + airpen_snn_Pipeline_ENCODE                       |     -|              -|         -|        -|     -|       yes|       10|    100.000|  0.61|        -|   -|    322 (~0%)|     546 (1%)|    -|
+|   o ENCODE                                          |     -|              -|         4|        1|     6|       yes|        8|     80.000|  7.30|        -|   -|            -|            -|    -|
+|  + airpen_snn_Pipeline_INTEGRATE_HID                |     -|              -|         -|        -|     -|       yes|        9|     90.000|  0.84|        -|   -|    4133 (3%)|   6259 (11%)|    -|
+|   o INTEGRATE_HID                                   |     -|              -|         3|        1|     6|       yes|        7|     70.000|  7.30|        -|   -|            -|            -|    -|
+|  + airpen_snn_Pipeline_FIRE_HID                     |     -|              -|         -|        -|     -|       yes|      131|  1.310e+03|  0.52|        -|   -|    198 (~0%)|    2215 (4%)|    -|
+|   o FIRE_HID                                        |     -|              -|         3|        1|   128|       yes|      129|  1.290e+03|  7.30|        -|   -|            -|            -|    -|
+|  + airpen_snn_Pipeline_INTEGRATE_OUT                |     -|              -|         -|        -|     -|       yes|      132|  1.320e+03|  1.57|        -|   -|    680 (~0%)|     883 (1%)|    -|
+|   o INTEGRATE_OUT                                   |     -|              -|         4|        1|   128|       yes|      130|  1.300e+03|  7.30|        -|   -|            -|            -|    -|
++-----------------------------------------------------+------+---------------+----------+---------+------+----------+---------+-----------+------+---------+----+-------------+-------------+-----+
+    Name Prefix: '+' for module, 'o' for loop, '*' for dataflow
+
+
+================================================================
+== HW Interfaces
+================================================================
+* M_AXI
++------------+------------+------------+---------------+---------+--------+----------+-----------+--------------+--------------+-------------+-------------+-------------------+
+| Interface  | Read/Write | Data Width | Address Width | Latency | Offset | Register | Max Widen | Max Read     | Max Write    | Num Read    | Num Write   | Resource Estimate |
+|            |            | (SW->HW)   |               |         |        |          | Bitwidth  | Burst Length | Burst Length | Outstanding | Outstanding |                   |
++------------+------------+------------+---------------+---------+--------+----------+-----------+--------------+--------------+-------------+-------------+-------------------+
+| m_axi_gmem | READ_WRITE | 32 -> 32   | 64            | 0       | slave  | 0        | 0         | 16           | 16           | 16          | 16          | BRAM=2            |
++------------+------------+------------+---------------+---------+--------+----------+-----------+--------------+--------------+-------------+-------------+-------------------+
+
+* S_AXILITE Interfaces
++---------------+------------+---------------+--------+----------+
+| Interface     | Data Width | Address Width | Offset | Register |
++---------------+------------+---------------+--------+----------+
+| s_axi_control | 32         | 6             | 16     | 0        |
++---------------+------------+---------------+--------+----------+
+
+* S_AXILITE Registers
++---------------+-----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| Interface     | Register  | Offset | Width | Access | Description                      | Bit Fields                                                           |
++---------------+-----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| s_axi_control | CTRL      | 0x00   | 32    | RW     | Control signals                  | 0=AP_START 1=AP_DONE 2=AP_IDLE 3=AP_READY 7=AUTO_RESTART 9=INTERRUPT |
+| s_axi_control | GIER      | 0x04   | 32    | RW     | Global Interrupt Enable Register | 0=Enable                                                             |
+| s_axi_control | IP_IER    | 0x08   | 32    | RW     | IP Interrupt Enable Register     | 0=CHAN0_INT_EN 1=CHAN1_INT_EN                                        |
+| s_axi_control | IP_ISR    | 0x0c   | 32    | RW     | IP Interrupt Status Register     | 0=CHAN0_INT_ST 1=CHAN1_INT_ST                                        |
+| s_axi_control | in_buf_1  | 0x10   | 32    | W      | Data signal of in_buf            |                                                                      |
+| s_axi_control | in_buf_2  | 0x14   | 32    | W      | Data signal of in_buf            |                                                                      |
+| s_axi_control | out_buf_1 | 0x1c   | 32    | W      | Data signal of out_buf           |                                                                      |
+| s_axi_control | out_buf_2 | 0x20   | 32    | W      | Data signal of out_buf           |                                                                      |
++---------------+-----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+
+* TOP LEVEL CONTROL
++-----------+------------+-----------+
+| Interface | Type       | Ports     |
++-----------+------------+-----------+
+| ap_clk    | clock      | ap_clk    |
+| ap_rst_n  | reset      | ap_rst_n  |
+| interrupt | interrupt  | interrupt |
+| ap_ctrl   | ap_ctrl_hs |           |
++-----------+------------+-----------+
+
+
+================================================================
+== SW I/O Information
+================================================================
+* Top Function Arguments
++----------+-----------+---------------+
+| Argument | Direction | Datatype      |
++----------+-----------+---------------+
+| in_buf   | inout     | int const *   |
+| out_buf  | inout     | unsigned int* |
++----------+-----------+---------------+
+
+* SW-to-HW Mapping
++----------+---------------+-----------+----------+-------------------------------------+
+| Argument | HW Interface  | HW Type   | HW Usage | HW Info                             |
++----------+---------------+-----------+----------+-------------------------------------+
+| in_buf   | m_axi_gmem    | interface |          | channel=0                           |
+| in_buf   | s_axi_control | register  | offset   | name=in_buf_1 offset=0x10 range=32  |
+| in_buf   | s_axi_control | register  | offset   | name=in_buf_2 offset=0x14 range=32  |
+| out_buf  | m_axi_gmem    | interface |          | channel=0                           |
+| out_buf  | s_axi_control | register  | offset   | name=out_buf_1 offset=0x1c range=32 |
+| out_buf  | s_axi_control | register  | offset   | name=out_buf_2 offset=0x20 range=32 |
++----------+---------------+-----------+----------+-------------------------------------+
+
+
+================================================================
+== M_AXI Burst Information
+================================================================
+ Note: All burst requests might be further partitioned into multiple requests during RTL generation based on max_read_burst_length or max_write_burst_length settings.
+
+* Inferred Burst Summary
++--------------+-----------+----------+-------+--------------+----------------------+
+| HW Interface | Direction | Length   | Width | Loop         | Loop Location        |
++--------------+-----------+----------+-------+--------------+----------------------+
+| m_axi_gmem   | read      | 5        | 32    |              |                      |
+| m_axi_gmem   | read      | 6        | 32    | LOAD_ENC     | airpen_snn.cpp:69:5  |
+| m_axi_gmem   | read      | 1536     | 32    | LOAD_W1      | airpen_snn.cpp:74:9  |
+| m_axi_gmem   | read      | 2048     | 32    | LOAD_W2      | airpen_snn.cpp:81:9  |
+| m_axi_gmem   | read      | variable | 32    | LOAD_SAMPLES | airpen_snn.cpp:91:5  |
+| m_axi_gmem   | write     | 16       | 32    | WRITE_COUNTS | airpen_snn.cpp:214:5 |
+| m_axi_gmem   | write     | variable | 32    | WRITE_IN_R   | airpen_snn.cpp:223:5 |
+| m_axi_gmem   | write     | 3        | 32    |              |                      |
+| m_axi_gmem   | write     | variable | 32    | WRITE_HID_R  | airpen_snn.cpp:229:5 |
+| m_axi_gmem   | write     | variable | 32    | WRITE_OUT_R  | airpen_snn.cpp:236:5 |
++--------------+-----------+----------+-------+--------------+----------------------+
+
+* All M_AXI Variable Accesses
++--------------+----------+-----------------------+-----------+--------------+----------+------------------+-----------------------+------------+-------------------------------------------------------------------------------------------------------+
+| HW Interface | Variable | Access Location       | Direction | Burst Status | Length   | Loop             | Loop Location         | Resolution | Problem                                                                                               |
++--------------+----------+-----------------------+-----------+--------------+----------+------------------+-----------------------+------------+-------------------------------------------------------------------------------------------------------+
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:59:26  | read      | Widen Fail   |          |                  |                       | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:59:26  | read      | Inferred     | 5        |                  |                       |            |                                                                                                       |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:60:23  | read      | Widen Fail   |          |                  |                       | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:60:23  | read      | Inferred     | 5        |                  |                       |            |                                                                                                       |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:61:21  | read      | Widen Fail   |          |                  |                       | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:61:21  | read      | Inferred     | 5        |                  |                       |            |                                                                                                       |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:66:28  | read      | Widen Fail   |          |                  |                       | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:66:28  | read      | Inferred     | 5        |                  |                       |            |                                                                                                       |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:67:28  | read      | Widen Fail   |          |                  |                       | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:67:28  | read      | Inferred     | 5        |                  |                       |            |                                                                                                       |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:69:45  | read      | Widen Fail   |          | LOAD_ENC         | airpen_snn.cpp:69:5   | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:69:45  | read      | Inferred     | 6        | LOAD_ENC         | airpen_snn.cpp:69:5   |            |                                                                                                       |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:77:37  | read      | Widen Fail   |          | VITIS_LOOP_75_1  | airpen_snn.cpp:75:30  | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:77:37  | read      | Inferred     | 1536     | LOAD_W1          | airpen_snn.cpp:74:9   |            |                                                                                                       |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:84:37  | read      | Widen Fail   |          | VITIS_LOOP_82_2  | airpen_snn.cpp:82:30  | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:84:37  | read      | Inferred     | 2048     | LOAD_W2          | airpen_snn.cpp:81:9   |            |                                                                                                       |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:94:28  | read      | Widen Fail   |          | LOAD_SAMPLES     | airpen_snn.cpp:91:5   | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | in_buf   | airpen_snn.cpp:94:28  | read      | Inferred     | variable | LOAD_SAMPLES     | airpen_snn.cpp:91:5   |            |                                                                                                       |
+| m_axi_gmem   | out_buf  | airpen_snn.cpp:216:24 | write     | Widen Fail   |          | WRITE_COUNTS     | airpen_snn.cpp:214:5  | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | out_buf  | airpen_snn.cpp:216:24 | write     | Inferred     | 16       | WRITE_COUNTS     | airpen_snn.cpp:214:5  |            |                                                                                                       |
+| m_axi_gmem   | out_buf  | airpen_snn.cpp:219:21 | write     | Widen Fail   |          |                  |                       | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | out_buf  | airpen_snn.cpp:219:21 | write     | Inferred     | 3        |                  |                       |            |                                                                                                       |
+| m_axi_gmem   | out_buf  | airpen_snn.cpp:220:21 | write     | Widen Fail   |          |                  |                       | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | out_buf  | airpen_snn.cpp:220:21 | write     | Inferred     | 3        |                  |                       |            |                                                                                                       |
+| m_axi_gmem   | out_buf  | airpen_snn.cpp:221:21 | write     | Widen Fail   |          |                  |                       | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | out_buf  | airpen_snn.cpp:221:21 | write     | Inferred     | 3        |                  |                       |            |                                                                                                       |
+| m_axi_gmem   | out_buf  | airpen_snn.cpp:226:31 | write     | Widen Fail   |          | WRITE_IN_R       | airpen_snn.cpp:223:5  | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | out_buf  | airpen_snn.cpp:226:31 | write     | Inferred     | variable | WRITE_IN_R       | airpen_snn.cpp:223:5  |            |                                                                                                       |
+| m_axi_gmem   | out_buf  | airpen_snn.cpp:232:60 | write     | Widen Fail   |          | VITIS_LOOP_230_5 | airpen_snn.cpp:230:27 | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | out_buf  | airpen_snn.cpp:232:60 | write     | Inferred     | variable | WRITE_HID_R      | airpen_snn.cpp:229:5  |            |                                                                                                       |
+| m_axi_gmem   | out_buf  | airpen_snn.cpp:239:60 | write     | Widen Fail   |          | WRITE_OUT_R      | airpen_snn.cpp:236:5  | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 0 |
+| m_axi_gmem   | out_buf  | airpen_snn.cpp:239:60 | write     | Inferred     | variable | WRITE_OUT_R      | airpen_snn.cpp:236:5  |            |                                                                                                       |
++--------------+----------+-----------------------+-----------+--------------+----------+------------------+-----------------------+------------+-------------------------------------------------------------------------------------------------------+
+
+    * Resolution URL: docs.amd.com/access/sources/dita/topic?Doc_Version=2025.2%20English&url=ug1448-hls-guidance&resourceid=XXX-YYY.html (replace XXX-YYY with column value)
+
+================================================================
+== Bind Op Report
+================================================================
++-----------------------------------------------------+-----+--------+-----------------+-----------+--------------------------+---------+
+| Name                                                | DSP | Pragma | Variable        | Op        | Impl                     | Latency |
++-----------------------------------------------------+-----+--------+-----------------+-----------+--------------------------+---------+
+| + airpen_snn                                        | 0   |        |                 |           |                          |         |
+|   add_ln69_fu_3140_p2                               |     |        | add_ln69        | add       | fabric                   | 0       |
+|   icmp_ln62_fu_3187_p2                              |     |        | icmp_ln62       | setgt     | auto                     | 0       |
+|   n_steps_3_fu_3192_p3                              |     |        | n_steps_3       | select    | auto_sel                 | 0       |
+|   n_steps_4_fu_3211_p3                              |     |        | n_steps_4       | select    | auto_sel                 | 0       |
+|   add_ln74_fu_3219_p2                               |     |        | add_ln74        | add       | fabric                   | 0       |
+|   add_ln81_fu_3244_p2                               |     |        | add_ln81        | add       | fabric                   | 0       |
+|   sub_ln91_fu_3291_p2                               |     |        | sub_ln91        | sub       | fabric                   | 0       |
+|   add_ln91_fu_3297_p2                               |     |        | add_ln91        | add       | fabric                   | 0       |
+|   empty_114_fu_3312_p2                              |     |        | empty_114       | setlt     | auto                     | 0       |
+|   select_ln91_fu_3317_p3                            |     |        | select_ln91     | select    | auto_sel                 | 0       |
+|   empty_116_fu_3328_p2                              |     |        | empty_116       | setgt     | auto                     | 0       |
+|   sub_ln91_1_fu_3358_p2                             |     |        | sub_ln91_1      | sub       | fabric                   | 0       |
+|   select_ln91_1_fu_3364_p3                          |     |        | select_ln91_1   | select    | auto_sel                 | 0       |
+|   icmp_fu_4021_p2                                   |     |        | icmp            | setlt     | auto                     | 0       |
+|   select_ln111_fu_4027_p3                           |     |        | select_ln111    | select    | auto_sel                 | 0       |
+|   empty_118_fu_4038_p2                              |     |        | empty_118       | setgt     | auto                     | 0       |
+|   smax25_fu_4044_p3                                 |     |        | smax25          | select    | auto_sel                 | 0       |
+|   smax172_fu_4052_p3                                |     |        | smax172         | select    | auto_sel                 | 0       |
+|   icmp_ln111_fu_4253_p2                             |     |        | icmp_ln111      | seteq     | auto                     | 0       |
+|   add_ln111_fu_4258_p2                              |     |        | add_ln111       | add       | fabric                   | 0       |
+|   sub_ln121_fu_4288_p2                              |     |        | sub_ln121       | sub       | fabric                   | 0       |
+|   mem1_129_fu_4316_p2                               |     |        | mem1_129        | sub       | fabric                   | 0       |
+|   mem1_130_fu_4340_p2                               |     |        | mem1_130        | sub       | fabric                   | 0       |
+|   mem1_131_fu_4364_p2                               |     |        | mem1_131        | sub       | fabric                   | 0       |
+|   mem1_132_fu_4388_p2                               |     |        | mem1_132        | sub       | fabric                   | 0       |
+|   mem1_133_fu_4412_p2                               |     |        | mem1_133        | sub       | fabric                   | 0       |
+|   mem1_134_fu_4436_p2                               |     |        | mem1_134        | sub       | fabric                   | 0       |
+|   mem1_135_fu_4460_p2                               |     |        | mem1_135        | sub       | fabric                   | 0       |
+|   mem1_136_fu_4484_p2                               |     |        | mem1_136        | sub       | fabric                   | 0       |
+|   mem1_137_fu_4508_p2                               |     |        | mem1_137        | sub       | fabric                   | 0       |
+|   mem1_138_fu_4532_p2                               |     |        | mem1_138        | sub       | fabric                   | 0       |
+|   mem1_139_fu_4556_p2                               |     |        | mem1_139        | sub       | fabric                   | 0       |
+|   mem1_140_fu_4580_p2                               |     |        | mem1_140        | sub       | fabric                   | 0       |
+|   mem1_141_fu_4604_p2                               |     |        | mem1_141        | sub       | fabric                   | 0       |
+|   mem1_142_fu_4628_p2                               |     |        | mem1_142        | sub       | fabric                   | 0       |
+|   mem1_143_fu_4652_p2                               |     |        | mem1_143        | sub       | fabric                   | 0       |
+|   mem1_144_fu_4676_p2                               |     |        | mem1_144        | sub       | fabric                   | 0       |
+|   mem1_145_fu_4700_p2                               |     |        | mem1_145        | sub       | fabric                   | 0       |
+|   mem1_146_fu_4724_p2                               |     |        | mem1_146        | sub       | fabric                   | 0       |
+|   mem1_147_fu_4748_p2                               |     |        | mem1_147        | sub       | fabric                   | 0       |
+|   mem1_148_fu_4772_p2                               |     |        | mem1_148        | sub       | fabric                   | 0       |
+|   mem1_149_fu_4796_p2                               |     |        | mem1_149        | sub       | fabric                   | 0       |
+|   mem1_150_fu_4820_p2                               |     |        | mem1_150        | sub       | fabric                   | 0       |
+|   mem1_151_fu_4844_p2                               |     |        | mem1_151        | sub       | fabric                   | 0       |
+|   mem1_152_fu_4868_p2                               |     |        | mem1_152        | sub       | fabric                   | 0       |
+|   mem1_153_fu_4892_p2                               |     |        | mem1_153        | sub       | fabric                   | 0       |
+|   mem1_154_fu_4916_p2                               |     |        | mem1_154        | sub       | fabric                   | 0       |
+|   mem1_155_fu_4940_p2                               |     |        | mem1_155        | sub       | fabric                   | 0       |
+|   mem1_156_fu_4964_p2                               |     |        | mem1_156        | sub       | fabric                   | 0       |
+|   mem1_157_fu_4988_p2                               |     |        | mem1_157        | sub       | fabric                   | 0       |
+|   mem1_158_fu_5012_p2                               |     |        | mem1_158        | sub       | fabric                   | 0       |
+|   mem1_159_fu_5036_p2                               |     |        | mem1_159        | sub       | fabric                   | 0       |
+|   mem1_160_fu_5060_p2                               |     |        | mem1_160        | sub       | fabric                   | 0       |
+|   mem1_161_fu_5084_p2                               |     |        | mem1_161        | sub       | fabric                   | 0       |
+|   mem1_162_fu_5108_p2                               |     |        | mem1_162        | sub       | fabric                   | 0       |
+|   mem1_163_fu_5132_p2                               |     |        | mem1_163        | sub       | fabric                   | 0       |
+|   mem1_164_fu_5156_p2                               |     |        | mem1_164        | sub       | fabric                   | 0       |
+|   mem1_165_fu_5180_p2                               |     |        | mem1_165        | sub       | fabric                   | 0       |
+|   mem1_166_fu_5204_p2                               |     |        | mem1_166        | sub       | fabric                   | 0       |
+|   mem1_167_fu_5228_p2                               |     |        | mem1_167        | sub       | fabric                   | 0       |
+|   mem1_168_fu_5252_p2                               |     |        | mem1_168        | sub       | fabric                   | 0       |
+|   mem1_169_fu_5276_p2                               |     |        | mem1_169        | sub       | fabric                   | 0       |
+|   mem1_170_fu_5300_p2                               |     |        | mem1_170        | sub       | fabric                   | 0       |
+|   mem1_171_fu_5324_p2                               |     |        | mem1_171        | sub       | fabric                   | 0       |
+|   mem1_172_fu_5348_p2                               |     |        | mem1_172        | sub       | fabric                   | 0       |
+|   mem1_173_fu_5372_p2                               |     |        | mem1_173        | sub       | fabric                   | 0       |
+|   mem1_174_fu_5396_p2                               |     |        | mem1_174        | sub       | fabric                   | 0       |
+|   mem1_175_fu_5420_p2                               |     |        | mem1_175        | sub       | fabric                   | 0       |
+|   mem1_176_fu_5444_p2                               |     |        | mem1_176        | sub       | fabric                   | 0       |
+|   mem1_177_fu_5468_p2                               |     |        | mem1_177        | sub       | fabric                   | 0       |
+|   mem1_178_fu_5492_p2                               |     |        | mem1_178        | sub       | fabric                   | 0       |
+|   mem1_179_fu_5516_p2                               |     |        | mem1_179        | sub       | fabric                   | 0       |
+|   mem1_180_fu_5540_p2                               |     |        | mem1_180        | sub       | fabric                   | 0       |
+|   mem1_181_fu_5564_p2                               |     |        | mem1_181        | sub       | fabric                   | 0       |
+|   mem1_182_fu_5588_p2                               |     |        | mem1_182        | sub       | fabric                   | 0       |
+|   mem1_183_fu_5612_p2                               |     |        | mem1_183        | sub       | fabric                   | 0       |
+|   mem1_184_fu_5636_p2                               |     |        | mem1_184        | sub       | fabric                   | 0       |
+|   mem1_185_fu_5660_p2                               |     |        | mem1_185        | sub       | fabric                   | 0       |
+|   mem1_186_fu_5684_p2                               |     |        | mem1_186        | sub       | fabric                   | 0       |
+|   mem1_187_fu_5708_p2                               |     |        | mem1_187        | sub       | fabric                   | 0       |
+|   mem1_188_fu_5732_p2                               |     |        | mem1_188        | sub       | fabric                   | 0       |
+|   mem1_189_fu_5756_p2                               |     |        | mem1_189        | sub       | fabric                   | 0       |
+|   mem1_190_fu_5780_p2                               |     |        | mem1_190        | sub       | fabric                   | 0       |
+|   mem1_191_fu_5804_p2                               |     |        | mem1_191        | sub       | fabric                   | 0       |
+|   mem1_192_fu_5828_p2                               |     |        | mem1_192        | sub       | fabric                   | 0       |
+|   mem1_193_fu_5852_p2                               |     |        | mem1_193        | sub       | fabric                   | 0       |
+|   mem1_194_fu_5876_p2                               |     |        | mem1_194        | sub       | fabric                   | 0       |
+|   mem1_195_fu_5900_p2                               |     |        | mem1_195        | sub       | fabric                   | 0       |
+|   mem1_196_fu_5924_p2                               |     |        | mem1_196        | sub       | fabric                   | 0       |
+|   mem1_197_fu_5948_p2                               |     |        | mem1_197        | sub       | fabric                   | 0       |
+|   mem1_198_fu_5972_p2                               |     |        | mem1_198        | sub       | fabric                   | 0       |
+|   mem1_199_fu_5996_p2                               |     |        | mem1_199        | sub       | fabric                   | 0       |
+|   mem1_200_fu_6020_p2                               |     |        | mem1_200        | sub       | fabric                   | 0       |
+|   mem1_201_fu_6044_p2                               |     |        | mem1_201        | sub       | fabric                   | 0       |
+|   mem1_202_fu_6068_p2                               |     |        | mem1_202        | sub       | fabric                   | 0       |
+|   mem1_203_fu_6092_p2                               |     |        | mem1_203        | sub       | fabric                   | 0       |
+|   mem1_204_fu_6116_p2                               |     |        | mem1_204        | sub       | fabric                   | 0       |
+|   mem1_205_fu_6140_p2                               |     |        | mem1_205        | sub       | fabric                   | 0       |
+|   mem1_206_fu_6164_p2                               |     |        | mem1_206        | sub       | fabric                   | 0       |
+|   mem1_207_fu_6188_p2                               |     |        | mem1_207        | sub       | fabric                   | 0       |
+|   mem1_208_fu_6212_p2                               |     |        | mem1_208        | sub       | fabric                   | 0       |
+|   mem1_209_fu_6236_p2                               |     |        | mem1_209        | sub       | fabric                   | 0       |
+|   mem1_210_fu_6260_p2                               |     |        | mem1_210        | sub       | fabric                   | 0       |
+|   mem1_211_fu_6284_p2                               |     |        | mem1_211        | sub       | fabric                   | 0       |
+|   mem1_212_fu_6308_p2                               |     |        | mem1_212        | sub       | fabric                   | 0       |
+|   mem1_213_fu_6332_p2                               |     |        | mem1_213        | sub       | fabric                   | 0       |
+|   mem1_214_fu_6356_p2                               |     |        | mem1_214        | sub       | fabric                   | 0       |
+|   mem1_215_fu_6380_p2                               |     |        | mem1_215        | sub       | fabric                   | 0       |
+|   mem1_216_fu_6404_p2                               |     |        | mem1_216        | sub       | fabric                   | 0       |
+|   mem1_217_fu_6428_p2                               |     |        | mem1_217        | sub       | fabric                   | 0       |
+|   mem1_218_fu_6452_p2                               |     |        | mem1_218        | sub       | fabric                   | 0       |
+|   mem1_219_fu_6476_p2                               |     |        | mem1_219        | sub       | fabric                   | 0       |
+|   mem1_220_fu_6500_p2                               |     |        | mem1_220        | sub       | fabric                   | 0       |
+|   mem1_221_fu_6524_p2                               |     |        | mem1_221        | sub       | fabric                   | 0       |
+|   mem1_222_fu_6548_p2                               |     |        | mem1_222        | sub       | fabric                   | 0       |
+|   mem1_223_fu_6572_p2                               |     |        | mem1_223        | sub       | fabric                   | 0       |
+|   mem1_224_fu_6596_p2                               |     |        | mem1_224        | sub       | fabric                   | 0       |
+|   mem1_225_fu_6620_p2                               |     |        | mem1_225        | sub       | fabric                   | 0       |
+|   mem1_226_fu_6644_p2                               |     |        | mem1_226        | sub       | fabric                   | 0       |
+|   mem1_227_fu_6668_p2                               |     |        | mem1_227        | sub       | fabric                   | 0       |
+|   mem1_228_fu_6692_p2                               |     |        | mem1_228        | sub       | fabric                   | 0       |
+|   mem1_229_fu_6716_p2                               |     |        | mem1_229        | sub       | fabric                   | 0       |
+|   mem1_230_fu_6740_p2                               |     |        | mem1_230        | sub       | fabric                   | 0       |
+|   mem1_231_fu_6764_p2                               |     |        | mem1_231        | sub       | fabric                   | 0       |
+|   mem1_232_fu_6788_p2                               |     |        | mem1_232        | sub       | fabric                   | 0       |
+|   mem1_233_fu_6812_p2                               |     |        | mem1_233        | sub       | fabric                   | 0       |
+|   mem1_234_fu_6836_p2                               |     |        | mem1_234        | sub       | fabric                   | 0       |
+|   mem1_235_fu_6860_p2                               |     |        | mem1_235        | sub       | fabric                   | 0       |
+|   mem1_236_fu_6884_p2                               |     |        | mem1_236        | sub       | fabric                   | 0       |
+|   mem1_237_fu_6908_p2                               |     |        | mem1_237        | sub       | fabric                   | 0       |
+|   mem1_238_fu_6932_p2                               |     |        | mem1_238        | sub       | fabric                   | 0       |
+|   mem1_239_fu_6956_p2                               |     |        | mem1_239        | sub       | fabric                   | 0       |
+|   mem1_240_fu_6980_p2                               |     |        | mem1_240        | sub       | fabric                   | 0       |
+|   mem1_241_fu_7004_p2                               |     |        | mem1_241        | sub       | fabric                   | 0       |
+|   mem1_242_fu_7028_p2                               |     |        | mem1_242        | sub       | fabric                   | 0       |
+|   mem1_243_fu_7052_p2                               |     |        | mem1_243        | sub       | fabric                   | 0       |
+|   mem1_244_fu_7076_p2                               |     |        | mem1_244        | sub       | fabric                   | 0       |
+|   mem1_245_fu_7100_p2                               |     |        | mem1_245        | sub       | fabric                   | 0       |
+|   mem1_246_fu_7124_p2                               |     |        | mem1_246        | sub       | fabric                   | 0       |
+|   mem1_247_fu_7148_p2                               |     |        | mem1_247        | sub       | fabric                   | 0       |
+|   mem1_248_fu_7172_p2                               |     |        | mem1_248        | sub       | fabric                   | 0       |
+|   mem1_249_fu_7196_p2                               |     |        | mem1_249        | sub       | fabric                   | 0       |
+|   mem1_250_fu_7220_p2                               |     |        | mem1_250        | sub       | fabric                   | 0       |
+|   mem1_251_fu_7244_p2                               |     |        | mem1_251        | sub       | fabric                   | 0       |
+|   mem1_252_fu_7268_p2                               |     |        | mem1_252        | sub       | fabric                   | 0       |
+|   mem1_253_fu_7292_p2                               |     |        | mem1_253        | sub       | fabric                   | 0       |
+|   mem1_254_fu_7316_p2                               |     |        | mem1_254        | sub       | fabric                   | 0       |
+|   mem1_255_fu_7340_p2                               |     |        | mem1_255        | sub       | fabric                   | 0       |
+|   mem1_256_fu_7364_p2                               |     |        | mem1_256        | sub       | fabric                   | 0       |
+|   n_in_spk_1_fu_8403_p2                             |     |        | n_in_spk_1      | add       | fabric                   | 0       |
+|   icmp_ln146_fu_8408_p2                             |     |        | icmp_ln146      | setgt     | auto                     | 0       |
+|   sub_ln187_fu_9135_p2                              |     |        | sub_ln187       | sub       | fabric                   | 0       |
+|   sub_ln187_1_fu_9156_p2                            |     |        | sub_ln187_1     | sub       | fabric                   | 0       |
+|   sub_ln187_2_fu_9177_p2                            |     |        | sub_ln187_2     | sub       | fabric                   | 0       |
+|   sub_ln187_3_fu_9198_p2                            |     |        | sub_ln187_3     | sub       | fabric                   | 0       |
+|   sub_ln187_4_fu_9219_p2                            |     |        | sub_ln187_4     | sub       | fabric                   | 0       |
+|   sub_ln187_5_fu_9240_p2                            |     |        | sub_ln187_5     | sub       | fabric                   | 0       |
+|   sub_ln187_6_fu_9261_p2                            |     |        | sub_ln187_6     | sub       | fabric                   | 0       |
+|   sub_ln187_7_fu_9282_p2                            |     |        | sub_ln187_7     | sub       | fabric                   | 0       |
+|   sub_ln187_8_fu_9303_p2                            |     |        | sub_ln187_8     | sub       | fabric                   | 0       |
+|   sub_ln187_9_fu_9324_p2                            |     |        | sub_ln187_9     | sub       | fabric                   | 0       |
+|   sub_ln187_10_fu_9345_p2                           |     |        | sub_ln187_10    | sub       | fabric                   | 0       |
+|   sub_ln187_11_fu_9366_p2                           |     |        | sub_ln187_11    | sub       | fabric                   | 0       |
+|   sub_ln187_12_fu_9387_p2                           |     |        | sub_ln187_12    | sub       | fabric                   | 0       |
+|   sub_ln187_13_fu_9408_p2                           |     |        | sub_ln187_13    | sub       | fabric                   | 0       |
+|   sub_ln187_14_fu_9429_p2                           |     |        | sub_ln187_14    | sub       | fabric                   | 0       |
+|   sub_ln187_15_fu_9450_p2                           |     |        | sub_ln187_15    | sub       | fabric                   | 0       |
+|   n_hid_spk_1_fu_9457_p2                            |     |        | n_hid_spk_1     | add       | fabric                   | 0       |
+|   out_mask_fu_9524_p2                               |     |        | out_mask        | setgt     | auto                     | 0       |
+|   sub_ln204_fu_9529_p2                              |     |        | sub_ln204       | sub       | fabric                   | 0       |
+|   add_ln205_fu_9534_p2                              |     |        | add_ln205       | add       | fabric                   | 0       |
+|   select_ln203_fu_9540_p3                           |     |        | select_ln203    | select    | auto_sel                 | 0       |
+|   select_ln203_1_fu_9548_p3                         |     |        | select_ln203_1  | select    | auto_sel                 | 0       |
+|   icmp_ln203_fu_9560_p2                             |     |        | icmp_ln203      | setgt     | auto                     | 0       |
+|   sub_ln204_1_fu_9565_p2                            |     |        | sub_ln204_1     | sub       | fabric                   | 0       |
+|   add_ln205_1_fu_9570_p2                            |     |        | add_ln205_1     | add       | fabric                   | 0       |
+|   select_ln203_2_fu_9584_p3                         |     |        | select_ln203_2  | select    | auto_sel                 | 0       |
+|   select_ln203_3_fu_9592_p3                         |     |        | select_ln203_3  | select    | auto_sel                 | 0       |
+|   out_mask_2_fu_9600_p3                             |     |        | out_mask_2      | select    | auto_sel                 | 0       |
+|   icmp_ln203_1_fu_9612_p2                           |     |        | icmp_ln203_1    | setgt     | auto                     | 0       |
+|   sub_ln204_2_fu_9617_p2                            |     |        | sub_ln204_2     | sub       | fabric                   | 0       |
+|   add_ln205_2_fu_9622_p2                            |     |        | add_ln205_2     | add       | fabric                   | 0       |
+|   select_ln203_5_fu_9636_p3                         |     |        | select_ln203_5  | select    | auto_sel                 | 0       |
+|   select_ln203_6_fu_9644_p3                         |     |        | select_ln203_6  | select    | auto_sel                 | 0       |
+|   out_mask_4_fu_9652_p3                             |     |        | out_mask_4      | select    | auto_sel                 | 0       |
+|   icmp_ln203_2_fu_9664_p2                           |     |        | icmp_ln203_2    | setgt     | auto                     | 0       |
+|   sub_ln204_3_fu_9669_p2                            |     |        | sub_ln204_3     | sub       | fabric                   | 0       |
+|   add_ln205_3_fu_9674_p2                            |     |        | add_ln205_3     | add       | fabric                   | 0       |
+|   select_ln203_8_fu_9688_p3                         |     |        | select_ln203_8  | select    | auto_sel                 | 0       |
+|   select_ln203_9_fu_9696_p3                         |     |        | select_ln203_9  | select    | auto_sel                 | 0       |
+|   out_mask_6_fu_9704_p3                             |     |        | out_mask_6      | select    | auto_sel                 | 0       |
+|   icmp_ln203_3_fu_9716_p2                           |     |        | icmp_ln203_3    | setgt     | auto                     | 0       |
+|   sub_ln204_4_fu_9721_p2                            |     |        | sub_ln204_4     | sub       | fabric                   | 0       |
+|   add_ln205_4_fu_9726_p2                            |     |        | add_ln205_4     | add       | fabric                   | 0       |
+|   select_ln203_11_fu_9740_p3                        |     |        | select_ln203_11 | select    | auto_sel                 | 0       |
+|   select_ln203_12_fu_9748_p3                        |     |        | select_ln203_12 | select    | auto_sel                 | 0       |
+|   out_mask_8_fu_9756_p3                             |     |        | out_mask_8      | select    | auto_sel                 | 0       |
+|   icmp_ln203_4_fu_9764_p2                           |     |        | icmp_ln203_4    | setgt     | auto                     | 0       |
+|   sub_ln204_5_fu_9769_p2                            |     |        | sub_ln204_5     | sub       | fabric                   | 0       |
+|   add_ln205_5_fu_9774_p2                            |     |        | add_ln205_5     | add       | fabric                   | 0       |
+|   select_ln203_14_fu_9780_p3                        |     |        | select_ln203_14 | select    | auto_sel                 | 0       |
+|   select_ln203_15_fu_9788_p3                        |     |        | select_ln203_15 | select    | auto_sel                 | 0       |
+|   out_mask_10_fu_10286_p3                           |     |        | out_mask_10     | select    | auto_sel                 | 0       |
+|   icmp_ln203_5_fu_9796_p2                           |     |        | icmp_ln203_5    | setgt     | auto                     | 0       |
+|   sub_ln204_6_fu_9801_p2                            |     |        | sub_ln204_6     | sub       | fabric                   | 0       |
+|   add_ln205_6_fu_9806_p2                            |     |        | add_ln205_6     | add       | fabric                   | 0       |
+|   select_ln203_17_fu_9812_p3                        |     |        | select_ln203_17 | select    | auto_sel                 | 0       |
+|   select_ln203_18_fu_9820_p3                        |     |        | select_ln203_18 | select    | auto_sel                 | 0       |
+|   out_mask_12_fu_10305_p3                           |     |        | out_mask_12     | select    | auto_sel                 | 0       |
+|   icmp_ln203_6_fu_9828_p2                           |     |        | icmp_ln203_6    | setgt     | auto                     | 0       |
+|   sub_ln204_7_fu_9833_p2                            |     |        | sub_ln204_7     | sub       | fabric                   | 0       |
+|   add_ln205_7_fu_9838_p2                            |     |        | add_ln205_7     | add       | fabric                   | 0       |
+|   select_ln203_20_fu_9844_p3                        |     |        | select_ln203_20 | select    | auto_sel                 | 0       |
+|   select_ln203_21_fu_9852_p3                        |     |        | select_ln203_21 | select    | auto_sel                 | 0       |
+|   out_mask_14_fu_10324_p3                           |     |        | out_mask_14     | select    | auto_sel                 | 0       |
+|   icmp_ln203_7_fu_9860_p2                           |     |        | icmp_ln203_7    | setgt     | auto                     | 0       |
+|   sub_ln204_8_fu_9865_p2                            |     |        | sub_ln204_8     | sub       | fabric                   | 0       |
+|   add_ln205_8_fu_9870_p2                            |     |        | add_ln205_8     | add       | fabric                   | 0       |
+|   select_ln203_23_fu_9876_p3                        |     |        | select_ln203_23 | select    | auto_sel                 | 0       |
+|   select_ln203_24_fu_9884_p3                        |     |        | select_ln203_24 | select    | auto_sel                 | 0       |
+|   out_mask_16_fu_10343_p3                           |     |        | out_mask_16     | select    | auto_sel                 | 0       |
+|   icmp_ln203_8_fu_9892_p2                           |     |        | icmp_ln203_8    | setgt     | auto                     | 0       |
+|   sub_ln204_9_fu_9897_p2                            |     |        | sub_ln204_9     | sub       | fabric                   | 0       |
+|   add_ln205_9_fu_9902_p2                            |     |        | add_ln205_9     | add       | fabric                   | 0       |
+|   select_ln203_26_fu_9908_p3                        |     |        | select_ln203_26 | select    | auto_sel                 | 0       |
+|   select_ln203_27_fu_9916_p3                        |     |        | select_ln203_27 | select    | auto_sel                 | 0       |
+|   out_mask_18_fu_10362_p3                           |     |        | out_mask_18     | select    | auto_sel                 | 0       |
+|   icmp_ln203_9_fu_9924_p2                           |     |        | icmp_ln203_9    | setgt     | auto                     | 0       |
+|   sub_ln204_10_fu_9929_p2                           |     |        | sub_ln204_10    | sub       | fabric                   | 0       |
+|   add_ln205_10_fu_9934_p2                           |     |        | add_ln205_10    | add       | fabric                   | 0       |
+|   select_ln203_29_fu_9940_p3                        |     |        | select_ln203_29 | select    | auto_sel                 | 0       |
+|   select_ln203_30_fu_9948_p3                        |     |        | select_ln203_30 | select    | auto_sel                 | 0       |
+|   out_mask_20_fu_10381_p3                           |     |        | out_mask_20     | select    | auto_sel                 | 0       |
+|   icmp_ln203_10_fu_9956_p2                          |     |        | icmp_ln203_10   | setgt     | auto                     | 0       |
+|   sub_ln204_11_fu_9961_p2                           |     |        | sub_ln204_11    | sub       | fabric                   | 0       |
+|   add_ln205_11_fu_9966_p2                           |     |        | add_ln205_11    | add       | fabric                   | 0       |
+|   select_ln203_32_fu_9972_p3                        |     |        | select_ln203_32 | select    | auto_sel                 | 0       |
+|   select_ln203_33_fu_9980_p3                        |     |        | select_ln203_33 | select    | auto_sel                 | 0       |
+|   out_mask_22_fu_10398_p3                           |     |        | out_mask_22     | select    | auto_sel                 | 0       |
+|   icmp_ln203_11_fu_9988_p2                          |     |        | icmp_ln203_11   | setgt     | auto                     | 0       |
+|   sub_ln204_12_fu_9993_p2                           |     |        | sub_ln204_12    | sub       | fabric                   | 0       |
+|   add_ln205_12_fu_9998_p2                           |     |        | add_ln205_12    | add       | fabric                   | 0       |
+|   select_ln203_35_fu_10004_p3                       |     |        | select_ln203_35 | select    | auto_sel                 | 0       |
+|   select_ln203_36_fu_10012_p3                       |     |        | select_ln203_36 | select    | auto_sel                 | 0       |
+|   out_mask_24_fu_10417_p3                           |     |        | out_mask_24     | select    | auto_sel                 | 0       |
+|   icmp_ln203_12_fu_10020_p2                         |     |        | icmp_ln203_12   | setgt     | auto                     | 0       |
+|   sub_ln204_13_fu_10025_p2                          |     |        | sub_ln204_13    | sub       | fabric                   | 0       |
+|   add_ln205_13_fu_10030_p2                          |     |        | add_ln205_13    | add       | fabric                   | 0       |
+|   select_ln203_38_fu_10036_p3                       |     |        | select_ln203_38 | select    | auto_sel                 | 0       |
+|   select_ln203_39_fu_10044_p3                       |     |        | select_ln203_39 | select    | auto_sel                 | 0       |
+|   out_mask_26_fu_10436_p3                           |     |        | out_mask_26     | select    | auto_sel                 | 0       |
+|   icmp_ln203_13_fu_10052_p2                         |     |        | icmp_ln203_13   | setgt     | auto                     | 0       |
+|   sub_ln204_14_fu_10057_p2                          |     |        | sub_ln204_14    | sub       | fabric                   | 0       |
+|   add_ln205_14_fu_10062_p2                          |     |        | add_ln205_14    | add       | fabric                   | 0       |
+|   select_ln203_41_fu_10068_p3                       |     |        | select_ln203_41 | select    | auto_sel                 | 0       |
+|   select_ln203_42_fu_10076_p3                       |     |        | select_ln203_42 | select    | auto_sel                 | 0       |
+|   out_mask_28_fu_10455_p3                           |     |        | out_mask_28     | select    | auto_sel                 | 0       |
+|   icmp_ln203_14_fu_10084_p2                         |     |        | icmp_ln203_14   | setgt     | auto                     | 0       |
+|   sub_ln204_15_fu_10089_p2                          |     |        | sub_ln204_15    | sub       | fabric                   | 0       |
+|   add_ln205_15_fu_10094_p2                          |     |        | add_ln205_15    | add       | fabric                   | 0       |
+|   select_ln203_44_fu_10100_p3                       |     |        | select_ln203_44 | select    | auto_sel                 | 0       |
+|   select_ln203_45_fu_10108_p3                       |     |        | select_ln203_45 | select    | auto_sel                 | 0       |
+|   out_mask_30_fu_10474_p3                           |     |        | out_mask_30     | select    | auto_sel                 | 0       |
+|   icmp_ln111_1_fu_10560_p2                          |     |        | icmp_ln111_1    | setne     | auto                     | 0       |
+|   add_ln219_fu_10502_p2                             |     |        | add_ln219       | add       | fabric                   | 0       |
+|   add_ln223_fu_10527_p2                             |     |        | add_ln223       | add       | fabric                   | 0       |
+|   add_ln229_fu_10572_p2                             |     |        | add_ln229       | add       | fabric                   | 0       |
+|   empty_125_fu_10587_p3                             |     |        | empty_125       | select    | auto_sel                 | 0       |
+|   add_ln236_fu_10595_p2                             |     |        | add_ln236       | add       | fabric                   | 0       |
+|  + airpen_snn_Pipeline_LOAD_ENC                     | 0   |        |                 |           |                          |         |
+|    icmp_ln69_fu_161_p2                              |     |        | icmp_ln69       | seteq     | auto                     | 0       |
+|    add_ln69_fu_167_p2                               |     |        | add_ln69        | add       | fabric                   | 0       |
+|  + airpen_snn_Pipeline_LOAD_W1_VITIS_LOOP_75_1      | 0   |        |                 |           |                          |         |
+|    icmp_ln74_fu_2279_p2                             |     |        | icmp_ln74       | seteq     | auto                     | 0       |
+|    add_ln74_fu_2285_p2                              |     |        | add_ln74        | add       | fabric                   | 0       |
+|    icmp_ln75_fu_2305_p2                             |     |        | icmp_ln75       | seteq     | auto                     | 0       |
+|    select_ln74_fu_2311_p3                           |     |        | select_ln74     | select    | auto_sel                 | 0       |
+|    add_ln74_1_fu_2599_p2                            |     |        | add_ln74_1      | add       | fabric                   | 0       |
+|    select_ln74_1_fu_2605_p3                         |     |        | select_ln74_1   | select    | auto_sel                 | 0       |
+|    add_ln75_fu_2585_p2                              |     |        | add_ln75        | add       | fabric                   | 0       |
+|  + airpen_snn_Pipeline_LOAD_W2_VITIS_LOOP_82_2      | 0   |        |                 |           |                          |         |
+|    icmp_ln81_fu_375_p2                              |     |        | icmp_ln81       | seteq     | auto                     | 0       |
+|    add_ln81_fu_381_p2                               |     |        | add_ln81        | add       | fabric                   | 0       |
+|    icmp_ln82_fu_401_p2                              |     |        | icmp_ln82       | seteq     | auto                     | 0       |
+|    select_ln81_fu_407_p3                            |     |        | select_ln81     | select    | auto_sel                 | 0       |
+|    add_ln81_1_fu_471_p2                             |     |        | add_ln81_1      | add       | fabric                   | 0       |
+|    select_ln81_1_fu_477_p3                          |     |        | select_ln81_1   | select    | auto_sel                 | 0       |
+|    add_ln82_fu_457_p2                               |     |        | add_ln82        | add       | fabric                   | 0       |
+|  + airpen_snn_Pipeline_LOAD_SAMPLES                 | 0   |        |                 |           |                          |         |
+|    icmp_ln91_fu_102_p2                              |     |        | icmp_ln91       | seteq     | auto                     | 0       |
+|    add_ln91_fu_108_p2                               |     |        | add_ln91        | add       | fabric                   | 0       |
+|  + airpen_snn_Pipeline_ENCODE                       | 0   |        |                 |           |                          |         |
+|    icmp_ln121_fu_259_p2                             |     |        | icmp_ln121      | seteq     | auto                     | 0       |
+|    icmp_ln118_fu_283_p2                             |     |        | icmp_ln118      | seteq     | auto                     | 0       |
+|    a_2_fu_289_p2                                    |     |        | a_2             | add       | fabric                   | 0       |
+|    add_ln120_fu_299_p2                              |     |        | add_ln120       | add       | fabric                   | 0       |
+|    sparsemux_13_3_16_1_1_U162                       |     |        | tmp_1           | sparsemux | compactencoding_dontcare | 0       |
+|    diff_fu_447_p2                                   |     |        | diff            | sub       | fabric                   | 0       |
+|    sparsemux_13_3_32_1_1_U161                       |     |        | tmp_2           | sparsemux | compactencoding_dontcare | 0       |
+|    icmp_ln125_fu_457_p2                             |     |        | icmp_ln125      | setlt     | auto                     | 0       |
+|    grp_fu_253_p2                                    |     |        | n_in_1          | add       | fabric                   | 0       |
+|    shl_ln127_fu_538_p2                              |     |        | shl_ln127       | shl       | auto_pipe                | 0       |
+|    or_ln127_fu_548_p2                               |     |        | or_ln127        | or        | auto                     | 0       |
+|    sub_ln129_fu_486_p2                              |     |        | sub_ln129       | sub       | fabric                   | 0       |
+|    icmp_ln129_fu_491_p2                             |     |        | icmp_ln129      | setgt     | auto                     | 0       |
+|    grp_fu_253_p2                                    |     |        | n_in_2          | add       | fabric                   | 0       |
+|    shl_ln131_fu_599_p2                              |     |        | shl_ln131       | shl       | auto_pipe                | 0       |
+|    or_ln131_fu_609_p2                               |     |        | or_ln131        | or        | auto                     | 0       |
+|  + airpen_snn_Pipeline_INTEGRATE_HID                | 0   |        |                 |           |                          |         |
+|    icmp_ln146_fu_5321_p2                            |     |        | icmp_ln146      | setlt     | auto                     | 0       |
+|    add_ln146_fu_5327_p2                             |     |        | add_ln146       | add       | fabric                   | 0       |
+|    add_ln152_fu_5871_p2                             |     |        | add_ln152       | add       | fabric                   | 0       |
+|    add_ln152_1_fu_5889_p2                           |     |        | add_ln152_1     | add       | fabric                   | 0       |
+|    add_ln152_2_fu_5907_p2                           |     |        | add_ln152_2     | add       | fabric                   | 0       |
+|    add_ln152_3_fu_5925_p2                           |     |        | add_ln152_3     | add       | fabric                   | 0       |
+|    add_ln152_4_fu_5943_p2                           |     |        | add_ln152_4     | add       | fabric                   | 0       |
+|    add_ln152_5_fu_5961_p2                           |     |        | add_ln152_5     | add       | fabric                   | 0       |
+|    add_ln152_6_fu_5979_p2                           |     |        | add_ln152_6     | add       | fabric                   | 0       |
+|    add_ln152_7_fu_5997_p2                           |     |        | add_ln152_7     | add       | fabric                   | 0       |
+|    add_ln152_8_fu_6015_p2                           |     |        | add_ln152_8     | add       | fabric                   | 0       |
+|    add_ln152_9_fu_6033_p2                           |     |        | add_ln152_9     | add       | fabric                   | 0       |
+|    add_ln152_10_fu_6051_p2                          |     |        | add_ln152_10    | add       | fabric                   | 0       |
+|    add_ln152_11_fu_6069_p2                          |     |        | add_ln152_11    | add       | fabric                   | 0       |
+|    add_ln152_12_fu_6087_p2                          |     |        | add_ln152_12    | add       | fabric                   | 0       |
+|    add_ln152_13_fu_6105_p2                          |     |        | add_ln152_13    | add       | fabric                   | 0       |
+|    add_ln152_14_fu_6123_p2                          |     |        | add_ln152_14    | add       | fabric                   | 0       |
+|    add_ln152_15_fu_6141_p2                          |     |        | add_ln152_15    | add       | fabric                   | 0       |
+|    add_ln152_16_fu_6159_p2                          |     |        | add_ln152_16    | add       | fabric                   | 0       |
+|    add_ln152_17_fu_6177_p2                          |     |        | add_ln152_17    | add       | fabric                   | 0       |
+|    add_ln152_18_fu_6195_p2                          |     |        | add_ln152_18    | add       | fabric                   | 0       |
+|    add_ln152_19_fu_6213_p2                          |     |        | add_ln152_19    | add       | fabric                   | 0       |
+|    add_ln152_20_fu_6231_p2                          |     |        | add_ln152_20    | add       | fabric                   | 0       |
+|    add_ln152_21_fu_6249_p2                          |     |        | add_ln152_21    | add       | fabric                   | 0       |
+|    add_ln152_22_fu_6267_p2                          |     |        | add_ln152_22    | add       | fabric                   | 0       |
+|    add_ln152_23_fu_6285_p2                          |     |        | add_ln152_23    | add       | fabric                   | 0       |
+|    add_ln152_24_fu_6303_p2                          |     |        | add_ln152_24    | add       | fabric                   | 0       |
+|    add_ln152_25_fu_6321_p2                          |     |        | add_ln152_25    | add       | fabric                   | 0       |
+|    add_ln152_26_fu_6339_p2                          |     |        | add_ln152_26    | add       | fabric                   | 0       |
+|    add_ln152_27_fu_6357_p2                          |     |        | add_ln152_27    | add       | fabric                   | 0       |
+|    add_ln152_28_fu_6375_p2                          |     |        | add_ln152_28    | add       | fabric                   | 0       |
+|    add_ln152_29_fu_6393_p2                          |     |        | add_ln152_29    | add       | fabric                   | 0       |
+|    add_ln152_30_fu_6411_p2                          |     |        | add_ln152_30    | add       | fabric                   | 0       |
+|    add_ln152_31_fu_6429_p2                          |     |        | add_ln152_31    | add       | fabric                   | 0       |
+|    add_ln152_32_fu_6447_p2                          |     |        | add_ln152_32    | add       | fabric                   | 0       |
+|    add_ln152_33_fu_6465_p2                          |     |        | add_ln152_33    | add       | fabric                   | 0       |
+|    add_ln152_34_fu_6483_p2                          |     |        | add_ln152_34    | add       | fabric                   | 0       |
+|    add_ln152_35_fu_6501_p2                          |     |        | add_ln152_35    | add       | fabric                   | 0       |
+|    add_ln152_36_fu_6519_p2                          |     |        | add_ln152_36    | add       | fabric                   | 0       |
+|    add_ln152_37_fu_6537_p2                          |     |        | add_ln152_37    | add       | fabric                   | 0       |
+|    add_ln152_38_fu_6555_p2                          |     |        | add_ln152_38    | add       | fabric                   | 0       |
+|    add_ln152_39_fu_6573_p2                          |     |        | add_ln152_39    | add       | fabric                   | 0       |
+|    add_ln152_40_fu_6591_p2                          |     |        | add_ln152_40    | add       | fabric                   | 0       |
+|    add_ln152_41_fu_6609_p2                          |     |        | add_ln152_41    | add       | fabric                   | 0       |
+|    add_ln152_42_fu_6627_p2                          |     |        | add_ln152_42    | add       | fabric                   | 0       |
+|    add_ln152_43_fu_6645_p2                          |     |        | add_ln152_43    | add       | fabric                   | 0       |
+|    add_ln152_44_fu_6663_p2                          |     |        | add_ln152_44    | add       | fabric                   | 0       |
+|    add_ln152_45_fu_6681_p2                          |     |        | add_ln152_45    | add       | fabric                   | 0       |
+|    add_ln152_46_fu_6699_p2                          |     |        | add_ln152_46    | add       | fabric                   | 0       |
+|    add_ln152_47_fu_6717_p2                          |     |        | add_ln152_47    | add       | fabric                   | 0       |
+|    add_ln152_48_fu_6735_p2                          |     |        | add_ln152_48    | add       | fabric                   | 0       |
+|    add_ln152_49_fu_6753_p2                          |     |        | add_ln152_49    | add       | fabric                   | 0       |
+|    add_ln152_50_fu_6771_p2                          |     |        | add_ln152_50    | add       | fabric                   | 0       |
+|    add_ln152_51_fu_6789_p2                          |     |        | add_ln152_51    | add       | fabric                   | 0       |
+|    add_ln152_52_fu_6807_p2                          |     |        | add_ln152_52    | add       | fabric                   | 0       |
+|    add_ln152_53_fu_6825_p2                          |     |        | add_ln152_53    | add       | fabric                   | 0       |
+|    add_ln152_54_fu_6843_p2                          |     |        | add_ln152_54    | add       | fabric                   | 0       |
+|    add_ln152_55_fu_6861_p2                          |     |        | add_ln152_55    | add       | fabric                   | 0       |
+|    add_ln152_56_fu_6879_p2                          |     |        | add_ln152_56    | add       | fabric                   | 0       |
+|    add_ln152_57_fu_6897_p2                          |     |        | add_ln152_57    | add       | fabric                   | 0       |
+|    add_ln152_58_fu_6915_p2                          |     |        | add_ln152_58    | add       | fabric                   | 0       |
+|    add_ln152_59_fu_6933_p2                          |     |        | add_ln152_59    | add       | fabric                   | 0       |
+|    add_ln152_60_fu_6951_p2                          |     |        | add_ln152_60    | add       | fabric                   | 0       |
+|    add_ln152_61_fu_6969_p2                          |     |        | add_ln152_61    | add       | fabric                   | 0       |
+|    add_ln152_62_fu_6987_p2                          |     |        | add_ln152_62    | add       | fabric                   | 0       |
+|    add_ln152_63_fu_7005_p2                          |     |        | add_ln152_63    | add       | fabric                   | 0       |
+|    add_ln152_64_fu_7023_p2                          |     |        | add_ln152_64    | add       | fabric                   | 0       |
+|    add_ln152_65_fu_7041_p2                          |     |        | add_ln152_65    | add       | fabric                   | 0       |
+|    add_ln152_66_fu_7059_p2                          |     |        | add_ln152_66    | add       | fabric                   | 0       |
+|    add_ln152_67_fu_7077_p2                          |     |        | add_ln152_67    | add       | fabric                   | 0       |
+|    add_ln152_68_fu_7095_p2                          |     |        | add_ln152_68    | add       | fabric                   | 0       |
+|    add_ln152_69_fu_7113_p2                          |     |        | add_ln152_69    | add       | fabric                   | 0       |
+|    add_ln152_70_fu_7131_p2                          |     |        | add_ln152_70    | add       | fabric                   | 0       |
+|    add_ln152_71_fu_7149_p2                          |     |        | add_ln152_71    | add       | fabric                   | 0       |
+|    add_ln152_72_fu_7167_p2                          |     |        | add_ln152_72    | add       | fabric                   | 0       |
+|    add_ln152_73_fu_7185_p2                          |     |        | add_ln152_73    | add       | fabric                   | 0       |
+|    add_ln152_74_fu_7203_p2                          |     |        | add_ln152_74    | add       | fabric                   | 0       |
+|    add_ln152_75_fu_7221_p2                          |     |        | add_ln152_75    | add       | fabric                   | 0       |
+|    add_ln152_76_fu_7239_p2                          |     |        | add_ln152_76    | add       | fabric                   | 0       |
+|    add_ln152_77_fu_7257_p2                          |     |        | add_ln152_77    | add       | fabric                   | 0       |
+|    add_ln152_78_fu_7275_p2                          |     |        | add_ln152_78    | add       | fabric                   | 0       |
+|    add_ln152_79_fu_7293_p2                          |     |        | add_ln152_79    | add       | fabric                   | 0       |
+|    add_ln152_80_fu_7311_p2                          |     |        | add_ln152_80    | add       | fabric                   | 0       |
+|    add_ln152_81_fu_7329_p2                          |     |        | add_ln152_81    | add       | fabric                   | 0       |
+|    add_ln152_82_fu_7347_p2                          |     |        | add_ln152_82    | add       | fabric                   | 0       |
+|    add_ln152_83_fu_7365_p2                          |     |        | add_ln152_83    | add       | fabric                   | 0       |
+|    add_ln152_84_fu_7383_p2                          |     |        | add_ln152_84    | add       | fabric                   | 0       |
+|    add_ln152_85_fu_7401_p2                          |     |        | add_ln152_85    | add       | fabric                   | 0       |
+|    add_ln152_86_fu_7419_p2                          |     |        | add_ln152_86    | add       | fabric                   | 0       |
+|    add_ln152_87_fu_7437_p2                          |     |        | add_ln152_87    | add       | fabric                   | 0       |
+|    add_ln152_88_fu_7455_p2                          |     |        | add_ln152_88    | add       | fabric                   | 0       |
+|    add_ln152_89_fu_7473_p2                          |     |        | add_ln152_89    | add       | fabric                   | 0       |
+|    add_ln152_90_fu_7491_p2                          |     |        | add_ln152_90    | add       | fabric                   | 0       |
+|    add_ln152_91_fu_7509_p2                          |     |        | add_ln152_91    | add       | fabric                   | 0       |
+|    add_ln152_92_fu_7527_p2                          |     |        | add_ln152_92    | add       | fabric                   | 0       |
+|    add_ln152_93_fu_7545_p2                          |     |        | add_ln152_93    | add       | fabric                   | 0       |
+|    add_ln152_94_fu_7563_p2                          |     |        | add_ln152_94    | add       | fabric                   | 0       |
+|    add_ln152_95_fu_7581_p2                          |     |        | add_ln152_95    | add       | fabric                   | 0       |
+|    add_ln152_96_fu_7599_p2                          |     |        | add_ln152_96    | add       | fabric                   | 0       |
+|    add_ln152_97_fu_7617_p2                          |     |        | add_ln152_97    | add       | fabric                   | 0       |
+|    add_ln152_98_fu_7635_p2                          |     |        | add_ln152_98    | add       | fabric                   | 0       |
+|    add_ln152_99_fu_7653_p2                          |     |        | add_ln152_99    | add       | fabric                   | 0       |
+|    add_ln152_100_fu_7671_p2                         |     |        | add_ln152_100   | add       | fabric                   | 0       |
+|    add_ln152_101_fu_7689_p2                         |     |        | add_ln152_101   | add       | fabric                   | 0       |
+|    add_ln152_102_fu_7707_p2                         |     |        | add_ln152_102   | add       | fabric                   | 0       |
+|    add_ln152_103_fu_7725_p2                         |     |        | add_ln152_103   | add       | fabric                   | 0       |
+|    add_ln152_104_fu_7743_p2                         |     |        | add_ln152_104   | add       | fabric                   | 0       |
+|    add_ln152_105_fu_7761_p2                         |     |        | add_ln152_105   | add       | fabric                   | 0       |
+|    add_ln152_106_fu_7779_p2                         |     |        | add_ln152_106   | add       | fabric                   | 0       |
+|    add_ln152_107_fu_7797_p2                         |     |        | add_ln152_107   | add       | fabric                   | 0       |
+|    add_ln152_108_fu_7815_p2                         |     |        | add_ln152_108   | add       | fabric                   | 0       |
+|    add_ln152_109_fu_7833_p2                         |     |        | add_ln152_109   | add       | fabric                   | 0       |
+|    add_ln152_110_fu_7851_p2                         |     |        | add_ln152_110   | add       | fabric                   | 0       |
+|    add_ln152_111_fu_7869_p2                         |     |        | add_ln152_111   | add       | fabric                   | 0       |
+|    add_ln152_112_fu_7887_p2                         |     |        | add_ln152_112   | add       | fabric                   | 0       |
+|    add_ln152_113_fu_7905_p2                         |     |        | add_ln152_113   | add       | fabric                   | 0       |
+|    add_ln152_114_fu_7923_p2                         |     |        | add_ln152_114   | add       | fabric                   | 0       |
+|    add_ln152_115_fu_7941_p2                         |     |        | add_ln152_115   | add       | fabric                   | 0       |
+|    add_ln152_116_fu_7959_p2                         |     |        | add_ln152_116   | add       | fabric                   | 0       |
+|    add_ln152_117_fu_7977_p2                         |     |        | add_ln152_117   | add       | fabric                   | 0       |
+|    add_ln152_118_fu_7995_p2                         |     |        | add_ln152_118   | add       | fabric                   | 0       |
+|    add_ln152_119_fu_8013_p2                         |     |        | add_ln152_119   | add       | fabric                   | 0       |
+|    add_ln152_120_fu_8031_p2                         |     |        | add_ln152_120   | add       | fabric                   | 0       |
+|    add_ln152_121_fu_8049_p2                         |     |        | add_ln152_121   | add       | fabric                   | 0       |
+|    add_ln152_122_fu_8067_p2                         |     |        | add_ln152_122   | add       | fabric                   | 0       |
+|    add_ln152_123_fu_8085_p2                         |     |        | add_ln152_123   | add       | fabric                   | 0       |
+|    add_ln152_124_fu_8103_p2                         |     |        | add_ln152_124   | add       | fabric                   | 0       |
+|    add_ln152_125_fu_8121_p2                         |     |        | add_ln152_125   | add       | fabric                   | 0       |
+|    add_ln152_126_fu_8139_p2                         |     |        | add_ln152_126   | add       | fabric                   | 0       |
+|    add_ln152_127_fu_8157_p2                         |     |        | add_ln152_127   | add       | fabric                   | 0       |
+|  + airpen_snn_Pipeline_FIRE_HID                     | 0   |        |                 |           |                          |         |
+|    icmp_ln167_fu_2363_p2                            |     |        | icmp_ln167      | seteq     | auto                     | 0       |
+|    n_2_fu_2369_p2                                   |     |        | n_2             | add       | fabric                   | 0       |
+|    sparsemux_257_7_32_1_1_U563                      |     |        | tmp_3           | sparsemux | compactencoding_dontcare | 0       |
+|    icmp_ln170_fu_2903_p2                            |     |        | icmp_ln170      | setgt     | auto                     | 0       |
+|    mem1_128_fu_2908_p2                              |     |        | mem1_128        | sub       | fabric                   | 0       |
+|    n_hid_fired_1_fu_3314_p2                         |     |        | n_hid_fired_1   | add       | fabric                   | 0       |
+|    shl_ln173_fu_3332_p2                             |     |        | shl_ln173       | shl       | auto_pipe                | 0       |
+|    sparsemux_9_2_32_1_1_U564                        |     |        | tmp_5           | sparsemux | compactencoding_dontcare | 0       |
+|    hw_4_fu_3371_p2                                  |     |        | hw_4            | or        | auto                     | 0       |
+|  + airpen_snn_Pipeline_INTEGRATE_OUT                | 0   |        |                 |           |                          |         |
+|    icmp_ln190_fu_729_p2                             |     |        | icmp_ln190      | setlt     | auto                     | 0       |
+|    add_ln190_fu_735_p2                              |     |        | add_ln190       | add       | fabric                   | 0       |
+|    add_ln196_fu_830_p2                              |     |        | add_ln196       | add       | fabric                   | 0       |
+|    add_ln196_1_fu_847_p2                            |     |        | add_ln196_1     | add       | fabric                   | 0       |
+|    add_ln196_2_fu_864_p2                            |     |        | add_ln196_2     | add       | fabric                   | 0       |
+|    add_ln196_3_fu_881_p2                            |     |        | add_ln196_3     | add       | fabric                   | 0       |
+|    add_ln196_4_fu_898_p2                            |     |        | add_ln196_4     | add       | fabric                   | 0       |
+|    add_ln196_5_fu_915_p2                            |     |        | add_ln196_5     | add       | fabric                   | 0       |
+|    add_ln196_6_fu_932_p2                            |     |        | add_ln196_6     | add       | fabric                   | 0       |
+|    add_ln196_7_fu_949_p2                            |     |        | add_ln196_7     | add       | fabric                   | 0       |
+|    add_ln196_8_fu_966_p2                            |     |        | add_ln196_8     | add       | fabric                   | 0       |
+|    add_ln196_9_fu_983_p2                            |     |        | add_ln196_9     | add       | fabric                   | 0       |
+|    add_ln196_10_fu_1000_p2                          |     |        | add_ln196_10    | add       | fabric                   | 0       |
+|    add_ln196_11_fu_1017_p2                          |     |        | add_ln196_11    | add       | fabric                   | 0       |
+|    add_ln196_12_fu_1034_p2                          |     |        | add_ln196_12    | add       | fabric                   | 0       |
+|    add_ln196_13_fu_1051_p2                          |     |        | add_ln196_13    | add       | fabric                   | 0       |
+|    add_ln196_14_fu_1068_p2                          |     |        | add_ln196_14    | add       | fabric                   | 0       |
+|    add_ln196_15_fu_1085_p2                          |     |        | add_ln196_15    | add       | fabric                   | 0       |
+|  + airpen_snn_Pipeline_WRITE_COUNTS                 | 0   |        |                 |           |                          |         |
+|    icmp_ln214_fu_264_p2                             |     |        | icmp_ln214      | seteq     | auto                     | 0       |
+|    add_ln214_fu_270_p2                              |     |        | add_ln214       | add       | fabric                   | 0       |
+|    sparsemux_33_4_32_1_1_U753                       |     |        | tmp             | sparsemux | compactencoding_dontcare | 0       |
+|    n_out_spk_1_fu_366_p2                            |     |        | n_out_spk_1     | add       | fabric                   | 0       |
+|  + airpen_snn_Pipeline_WRITE_IN_R                   | 0   |        |                 |           |                          |         |
+|    icmp_ln223_fu_107_p2                             |     |        | icmp_ln223      | seteq     | auto                     | 0       |
+|    add_ln223_fu_113_p2                              |     |        | add_ln223       | add       | fabric                   | 0       |
+|  + airpen_snn_Pipeline_WRITE_HID_R_VITIS_LOOP_230_5 | 0   |        |                 |           |                          |         |
+|    icmp_ln229_fu_208_p2                             |     |        | icmp_ln229      | seteq     | auto                     | 0       |
+|    add_ln229_fu_214_p2                              |     |        | add_ln229       | add       | fabric                   | 0       |
+|    icmp_ln230_fu_231_p2                             |     |        | icmp_ln230      | seteq     | auto                     | 0       |
+|    select_ln229_fu_237_p3                           |     |        | select_ln229    | select    | auto_sel                 | 0       |
+|    add_ln229_1_fu_245_p2                            |     |        | add_ln229_1     | add       | fabric                   | 0       |
+|    select_ln229_1_fu_251_p3                         |     |        | select_ln229_1  | select    | auto_sel                 | 0       |
+|    first_iter_2_fu_259_p2                           |     |        | first_iter_2    | seteq     | auto                     | 0       |
+|    sparsemux_9_2_32_1_1_U778                        |     |        | tmp_4           | sparsemux | compactencoding_dontcare | 0       |
+|    add_ln230_fu_277_p2                              |     |        | add_ln230       | add       | fabric                   | 0       |
+|  + airpen_snn_Pipeline_WRITE_OUT_R                  | 0   |        |                 |           |                          |         |
+|    icmp_ln236_fu_107_p2                             |     |        | icmp_ln236      | seteq     | auto                     | 0       |
+|    add_ln236_fu_113_p2                              |     |        | add_ln236       | add       | fabric                   | 0       |
++-----------------------------------------------------+-----+--------+-----------------+-----------+--------------------------+---------+
+
+
+================================================================
+== Storage Report
+================================================================
++----------------------------------------------+--------------+-----------+------+------+--------+------------------------------------------+------+---------+------------------+
+| Name                                         | Usage        | Type      | BRAM | URAM | Pragma | Variable                                 | Impl | Latency | Bitwidth, Depth, |
+|                                              |              |           |      |      |        |                                          |      |         | Banks            |
++----------------------------------------------+--------------+-----------+------+------+--------+------------------------------------------+------+---------+------------------+
+| + airpen_snn                                 |              |           | 25   | 0    |        |                                          |      |         |                  |
+|   control_s_axi_U                            | interface    | s_axilite |      |      |        |                                          |      |         |                  |
+|   gmem_m_axi_U                               | interface    | m_axi     | 2    |      |        |                                          |      |         |                  |
+|   samp_U                                     | ram_1p array |           | 1    |      |        | samp                                     | auto | 1       | 16, 900, 1       |
+|   in_r_U                                     | ram_1p array |           | 1    |      |        | in_r                                     | auto | 1       | 32, 150, 1       |
+|   out_r_U                                    | ram_1p array |           | 1    |      |        | out_r                                    | auto | 1       | 16, 150, 1       |
+|   hid_r_U                                    | ram_1p array |           | 1    |      |        | hid_r                                    | auto | 1       | 32, 150, 1       |
+|   hid_r_1_U                                  | ram_1p array |           | 1    |      |        | hid_r_1                                  | auto | 1       | 32, 150, 1       |
+|   hid_r_2_U                                  | ram_1p array |           | 1    |      |        | hid_r_2                                  | auto | 1       | 32, 150, 1       |
+|   hid_r_3_U                                  | ram_1p array |           | 1    |      |        | hid_r_3                                  | auto | 1       | 32, 150, 1       |
+|   in_list_U                                  | ram_1p array |           |      |      |        | in_list                                  | auto | 1       | 4, 12, 1         |
+|   hid_list_U                                 | ram_1p array |           |      |      |        | hid_list                                 | auto | 1       | 7, 128, 1        |
+|   airpen_snn_int_const_unsigned_int_W1T_U    | ram_1p       |           |      |      |        | airpen_snn_int_const_unsigned_int_W1T    | auto | 1       | 8, 12, 1         |
+|   airpen_snn_int_const_unsigned_int_W1T_1_U  | ram_1p       |           |      |      |        | airpen_snn_int_const_unsigned_int_W1T_1  | auto | 1       | 8, 12, 1         |
+|   airpen_snn_int_const_unsigned_int_W1T_2_U  | ram_1p       |           |      |      |        | airpen_snn_int_const_unsigned_int_W1T_2  | auto | 1       | 8, 12, 1         |
+|   airpen_snn_int_const_unsigned_int_W1T_3_U  | ram_1p       |           |      |      |        | airpen_snn_int_const_unsigned_int_W1T_3  | auto | 1       | 8, 12, 1         |
+|   airpen_snn_int_const_unsigned_int_W1T_4_U  | ram_1p       |           |      |      |        | airpen_snn_int_const_unsigned_int_W1T_4  | auto | 1       | 8, 12, 1         |
+|   airpen_snn_int_const_unsigned_int_W1T_5_U  | ram_1p       |           |      |      |        | airpen_snn_int_const_unsigned_int_W1T_5  | auto | 1       | 8, 12, 1         |
+|   airpen_snn_int_const_unsigned_int_W1T_6_U  | ram_1p       |           |      |      |        | airpen_snn_int_const_unsigned_int_W1T_6  | auto | 1       | 8, 12, 1         |
+|   airpen_snn_int_const_unsigned_int_W1T_7_U  | ram_1p       |           |      |      |        | airpen_snn_int_const_unsigned_int_W1T_7  | auto | 1       | 8, 12, 1         |
+|   airpen_snn_int_const_unsigned_int_W1T_8_U  | ram_1p       |           |      |      |        | airpen_snn_int_const_unsigned_int_W1T_8  | auto | 1       | 8, 12, 1         |
+|   airpen_snn_int_const_unsigned_int_W1T_9_U  | ram_1p       |           |      |      |        | airpen_snn_int_const_unsigned_int_W1T_9  | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_10_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_10            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_11_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_11            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_12_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_12            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_13_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_13            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_14_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_14            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_15_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_15            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_16_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_16            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_17_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_17            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_18_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_18            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_19_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_19            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_20_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_20            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_21_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_21            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_22_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_22            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_23_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_23            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_24_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_24            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_25_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_25            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_26_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_26            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_27_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_27            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_28_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_28            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_29_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_29            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_30_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_30            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_31_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_31            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_32_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_32            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_33_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_33            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_34_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_34            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_35_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_35            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_36_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_36            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_37_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_37            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_38_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_38            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_39_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_39            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_40_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_40            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_41_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_41            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_42_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_42            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_43_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_43            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_44_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_44            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_45_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_45            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_46_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_46            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_47_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_47            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_48_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_48            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_49_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_49            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_50_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_50            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_51_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_51            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_52_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_52            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_53_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_53            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_54_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_54            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_55_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_55            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_56_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_56            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_57_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_57            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_58_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_58            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_59_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_59            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_60_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_60            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_61_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_61            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_62_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_62            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_63_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_63            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_64_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_64            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_65_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_65            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_66_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_66            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_67_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_67            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_68_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_68            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_69_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_69            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_70_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_70            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_71_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_71            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_72_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_72            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_73_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_73            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_74_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_74            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_75_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_75            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_76_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_76            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_77_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_77            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_78_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_78            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_79_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_79            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_80_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_80            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_81_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_81            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_82_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_82            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_83_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_83            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_84_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_84            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_85_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_85            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_86_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_86            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_87_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_87            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_88_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_88            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_89_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_89            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_90_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_90            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_91_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_91            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_92_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_92            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_93_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_93            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_94_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_94            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_95_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_95            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_96_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_96            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_97_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_97            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_98_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_98            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_99_U            | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_99            | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_100_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_100           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_101_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_101           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_102_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_102           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_103_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_103           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_104_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_104           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_105_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_105           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_106_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_106           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_107_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_107           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_108_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_108           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_109_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_109           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_110_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_110           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_111_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_111           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_112_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_112           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_113_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_113           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_114_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_114           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_115_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_115           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_116_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_116           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_117_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_117           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_118_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_118           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_119_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_119           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_120_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_120           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_121_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_121           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_122_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_122           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_123_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_123           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_124_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_124           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_125_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_125           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_126_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_126           | auto | 1       | 8, 12, 1         |
+|   p_ZZ10airpen_snnPKiPjE3W1T_127_U           | ram_1p       |           |      |      |        | p_ZZ10airpen_snnPKiPjE3W1T_127           | auto | 1       | 8, 12, 1         |
+|   airpen_snn_int_const_unsigned_int_W2T_U    | ram_1p       |           | 1    |      |        | airpen_snn_int_const_unsigned_int_W2T    | auto | 1       | 8, 128, 1        |
+|   airpen_snn_int_const_unsigned_int_W2T_10_U | ram_1p       |           | 1    |      |        | airpen_snn_int_const_unsigned_int_W2T_10 | auto | 1       | 8, 128, 1        |
+|   airpen_snn_int_const_unsigned_int_W2T_11_U | ram_1p       |           | 1    |      |        | airpen_snn_int_const_unsigned_int_W2T_11 | auto | 1       | 8, 128, 1        |
+|   airpen_snn_int_const_unsigned_int_W2T_12_U | ram_1p       |           | 1    |      |        | airpen_snn_int_const_unsigned_int_W2T_12 | auto | 1       | 8, 128, 1        |
+|   airpen_snn_int_const_unsigned_int_W2T_13_U | ram_1p       |           | 1    |      |        | airpen_snn_int_const_unsigned_int_W2T_13 | auto | 1       | 8, 128, 1        |
+|   airpen_snn_int_const_unsigned_int_W2T_14_U | ram_1p       |           | 1    |      |        | airpen_snn_int_const_unsigned_int_W2T_14 | auto | 1       | 8, 128, 1        |
+|   airpen_snn_int_const_unsigned_int_W2T_15_U | ram_1p       |           | 1    |      |        | airpen_snn_int_const_unsigned_int_W2T_15 | auto | 1       | 8, 128, 1        |
+|   airpen_snn_int_const_unsigned_int_W2T_16_U | ram_1p       |           | 1    |      |        | airpen_snn_int_const_unsigned_int_W2T_16 | auto | 1       | 8, 128, 1        |
+|   airpen_snn_int_const_unsigned_int_W2T_17_U | ram_1p       |           | 1    |      |        | airpen_snn_int_const_unsigned_int_W2T_17 | auto | 1       | 8, 128, 1        |
+|   airpen_snn_int_const_unsigned_int_W2T_18_U | ram_1p       |           | 1    |      |        | airpen_snn_int_const_unsigned_int_W2T_18 | auto | 1       | 8, 128, 1        |
+|   p_ZZ10airpen_snnPKiPjE3W2T_10_U            | ram_1p       |           | 1    |      |        | p_ZZ10airpen_snnPKiPjE3W2T_10            | auto | 1       | 8, 128, 1        |
+|   p_ZZ10airpen_snnPKiPjE3W2T_11_U            | ram_1p       |           | 1    |      |        | p_ZZ10airpen_snnPKiPjE3W2T_11            | auto | 1       | 8, 128, 1        |
+|   p_ZZ10airpen_snnPKiPjE3W2T_12_U            | ram_1p       |           | 1    |      |        | p_ZZ10airpen_snnPKiPjE3W2T_12            | auto | 1       | 8, 128, 1        |
+|   p_ZZ10airpen_snnPKiPjE3W2T_13_U            | ram_1p       |           | 1    |      |        | p_ZZ10airpen_snnPKiPjE3W2T_13            | auto | 1       | 8, 128, 1        |
+|   p_ZZ10airpen_snnPKiPjE3W2T_14_U            | ram_1p       |           | 1    |      |        | p_ZZ10airpen_snnPKiPjE3W2T_14            | auto | 1       | 8, 128, 1        |
+|   p_ZZ10airpen_snnPKiPjE3W2T_15_U            | ram_1p       |           | 1    |      |        | p_ZZ10airpen_snnPKiPjE3W2T_15            | auto | 1       | 8, 128, 1        |
++----------------------------------------------+--------------+-----------+------+------+--------+------------------------------------------+------+---------+------------------+
+
+
+================================================================
+== Pragma Report
+================================================================
+* Inferred Pragmas
++--------------+---------+----------------------------------------------------------------------------+-------------------------------+
+| Type         | Options | Location                                                                   | Inferred From                 |
++--------------+---------+----------------------------------------------------------------------------+-------------------------------+
+| LOOP_FLATTEN |         | loop LOAD_W1 (airpen_snn.cpp:74:9) in airpen_snn (airpen_snn.cpp:74)       | pipeline airpen_snn.cpp:76    |
+| LOOP_FLATTEN |         | loop LOAD_W2 (airpen_snn.cpp:81:9) in airpen_snn (airpen_snn.cpp:81)       | pipeline airpen_snn.cpp:83    |
+| LOOP_FLATTEN |         | loop WRITE_HID_R (airpen_snn.cpp:229:5) in airpen_snn (airpen_snn.cpp:229) | pipeline airpen_snn.cpp:231   |
+| PIPELINE     |         | loop LOAD_ENC (airpen_snn.cpp:69:5) in airpen_snn (airpen_snn.cpp:69)      | syn.compile.pipeline_loops=64 |
++--------------+---------+----------------------------------------------------------------------------+-------------------------------+
+
+* Valid Pragma Syntax
++-----------------+---------------------------------------------------------------+------------------------------------+
+| Type            | Options                                                       | Location                           |
++-----------------+---------------------------------------------------------------+------------------------------------+
+| INTERFACE       | m_axi port = in_buf offset = slave bundle = gmem depth = 4500 | in airpen_snn (airpen_snn.cpp:31)  |
+| INTERFACE       | m_axi port = out_buf offset = slave bundle = gmem depth = 919 | in airpen_snn (airpen_snn.cpp:32)  |
+| INTERFACE       | s_axilite port = return                                       | in airpen_snn (airpen_snn.cpp:33)  |
+| ARRAY_PARTITION | variable = W1T complete dim = 2                               | in airpen_snn (airpen_snn.cpp:39)  |
+| ARRAY_PARTITION | variable = W2T complete dim = 2                               | in airpen_snn (airpen_snn.cpp:40)  |
+| ARRAY_PARTITION | variable = enc_th complete                                    | in airpen_snn (airpen_snn.cpp:47)  |
+| ARRAY_PARTITION | variable = ref complete                                       | in airpen_snn (airpen_snn.cpp:48)  |
+| ARRAY_PARTITION | variable = mem1 complete                                      | in airpen_snn (airpen_snn.cpp:49)  |
+| ARRAY_PARTITION | variable = mem2 complete                                      | in airpen_snn (airpen_snn.cpp:50)  |
+| ARRAY_PARTITION | variable = cnt complete                                       | in airpen_snn (airpen_snn.cpp:51)  |
+| ARRAY_PARTITION | variable = hid_r complete dim = 2                             | in airpen_snn (airpen_snn.cpp:56)  |
+| PIPELINE        | II = 1                                                        | in airpen_snn (airpen_snn.cpp:76)  |
+| PIPELINE        | II = 1                                                        | in airpen_snn (airpen_snn.cpp:83)  |
+| PIPELINE        | II = 1                                                        | in airpen_snn (airpen_snn.cpp:92)  |
+| LOOP_TRIPCOUNT  | min = 600 max = 900 avg = 600                                 | in airpen_snn (airpen_snn.cpp:93)  |
+| UNROLL          |                                                               | in airpen_snn (airpen_snn.cpp:100) |
+| UNROLL          |                                                               | in airpen_snn (airpen_snn.cpp:105) |
+| LOOP_TRIPCOUNT  | min = 100 max = 150 avg = 100                                 | in airpen_snn (airpen_snn.cpp:112) |
+| PIPELINE        | II = 1                                                        | in airpen_snn (airpen_snn.cpp:119) |
+| UNROLL          |                                                               | in airpen_snn (airpen_snn.cpp:142) |
+| PIPELINE        | II = 1                                                        | in airpen_snn (airpen_snn.cpp:147) |
+| LOOP_TRIPCOUNT  | min = 0 max = 6 avg = 1                                       | in airpen_snn (airpen_snn.cpp:148) |
+| UNROLL          |                                                               | in airpen_snn (airpen_snn.cpp:151) |
+| ARRAY_PARTITION | variable = hw complete                                        | in airpen_snn (airpen_snn.cpp:160) |
+| UNROLL          |                                                               | in airpen_snn (airpen_snn.cpp:163) |
+| PIPELINE        | II = 1                                                        | in airpen_snn (airpen_snn.cpp:168) |
+| LOOP_TRIPCOUNT  | min = 64 max = 128 avg = 64                                   | in airpen_snn (airpen_snn.cpp:169) |
+| UNROLL          |                                                               | in airpen_snn (airpen_snn.cpp:179) |
+| UNROLL          |                                                               | in airpen_snn (airpen_snn.cpp:186) |
+| PIPELINE        | II = 1                                                        | in airpen_snn (airpen_snn.cpp:191) |
+| LOOP_TRIPCOUNT  | min = 0 max = 128 avg = 4                                     | in airpen_snn (airpen_snn.cpp:192) |
+| UNROLL          |                                                               | in airpen_snn (airpen_snn.cpp:195) |
+| UNROLL          |                                                               | in airpen_snn (airpen_snn.cpp:202) |
+| PIPELINE        | II = 1                                                        | in airpen_snn (airpen_snn.cpp:215) |
+| PIPELINE        | II = 1                                                        | in airpen_snn (airpen_snn.cpp:224) |
+| LOOP_TRIPCOUNT  | min = 100 max = 150 avg = 100                                 | in airpen_snn (airpen_snn.cpp:225) |
+| PIPELINE        | II = 1                                                        | in airpen_snn (airpen_snn.cpp:231) |
+| PIPELINE        | II = 1                                                        | in airpen_snn (airpen_snn.cpp:237) |
+| LOOP_TRIPCOUNT  | min = 100 max = 150 avg = 100                                 | in airpen_snn (airpen_snn.cpp:238) |
++-----------------+---------------------------------------------------------------+------------------------------------+
+
+

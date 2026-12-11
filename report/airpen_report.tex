@@ -1,0 +1,523 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{AirPen: Recognition of Air-Written Digits with an Event-Driven Spiking Neural Network on the PYNQ-Z2\thanks{Course project report, ECE2002, Shiv Nadar University, Monsoon 2026.}}
+
+\author{
+\IEEEauthorblockN{Saikarthik Ramakrishnan}
+\IEEEauthorblockA{Roll No. 2510110389\\
+Shiv Nadar University\\
+Delhi-NCR, India}
+\and
+\IEEEauthorblockN{Sai Hithesh B}
+\IEEEauthorblockA{Roll No. 2510110387\\
+Shiv Nadar University\\
+Delhi-NCR, India}
+\and
+\IEEEauthorblockN{Siddhartha Sen Gupta}
+\IEEEauthorblockA{Roll No. 2510110445\\
+Shiv Nadar University\\
+Delhi-NCR, India}
+\and
+\IEEEauthorblockN{Srihitha Rayasam}
+\IEEEauthorblockA{Roll No. 2510110453\\
+Shiv Nadar University\\
+Delhi-NCR, India}
+}
+
+\maketitle
+
+\begin{abstract}
+A handheld device that accepts digits written in the air must observe motion continuously, although the user writes only occasionally. Spiking neural networks (SNNs) compute only when input events occur, which suits this sparse workload. This report describes AirPen, a system that recognises the digits 0 to 9 written in the air with an MPU6050 inertial sensor held like a pen. A delta-modulation encoder converts the six motion channels into twelve spike trains, and a two-layer network of leaky integrate-and-fire (LIF) neurons with 8-bit weights classifies a 3\,s window. The network is implemented as a Vitis HLS core in the programmable logic of a PYNQ-Z2 board (Zynq-7020). The core processes only the inputs that spike, updates all 128 hidden neurons in one clock cycle for each input spike, and uses no DSP multipliers. Its output matches a bit-exact integer reference model on all 155 real recordings in C simulation and on 50 test recordings on the board, and it classifies a 2\,s recording in 0.36\,ms on the board. With four-fold cross-validation on 155 recordings from one writer, the network reaches 76.1\% accuracy, equal to a floating-point dense network that receives the same spikes, while the event-driven datapath skips 92.3\% of the synaptic additions of a dense implementation. The design uses 48.1\% of the LUTs, 20.3\% of the flip-flops, 8.6\% of the block RAM and none of the DSP slices of the device.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Spiking neural network, FPGA, PYNQ-Z2, high-level synthesis, event-driven computing, air-writing, inertial sensing
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+
+Writing in the air offers a way to enter short numbers or commands into devices that have no keyboard or touchscreen, such as a television remote, a wearable ring or a head-mounted display. An inertial measurement unit (IMU) held like a pen records the motion of the hand, and a classifier maps the recorded motion to a character \cite{amma2014airwriting,chen2016airwriting}.
+
+Such a device has to observe the sensor at all times, yet the pen is still for most of that time. A conventional neural network evaluated at the sensor rate performs the same amount of arithmetic for a resting hand as for a pen stroke. Spiking neural networks follow a different model of computation: information travels as discrete events, called spikes, and a neuron performs work only when a spike reaches it \cite{maass1997networks,pfeiffer2018deep}. When the input is sparse, most of the arithmetic of a dense network is never needed. Neuromorphic processors such as TrueNorth \cite{merolla2014million} and Loihi \cite{davies2018loihi} are built on this principle, but they are not available on student platforms. A field-programmable gate array (FPGA) can exploit the same property, because it can provide one small adder per neuron and activate the adders only when an event arrives \cite{neil2014minitaur}.
+
+This project builds such a system on the PYNQ-Z2 board, from the sensor to a live display of the result. The main elements of the work are:
+\begin{itemize}
+\item a delta-modulation spike encoder and a two-layer LIF network, trained with surrogate gradients and quantization-aware training and exported to 8-bit integers together with a bit-exact integer reference model;
+\item an event-driven Vitis HLS core in which every input spike updates all 128 hidden neurons in a single clock cycle, with weights held on chip and with the network size, window length and thresholds set at run time;
+\item a complete system around the core, comprising sensor capture with a motion trigger, a checked serial link to a laptop and a dashboard that displays the spikes inside the network;
+\item an evaluation on 155 real recordings using cross-validation and dense baseline networks, together with the resource, timing, power and latency results of the implementation.
+\end{itemize}
+
+Section~\ref{sec:background} summarises the neuron model, the training method and the platform, and Section~\ref{sec:related} reviews related work. Sections~\ref{sec:system} to \ref{sec:software} describe the system, the encoder and network, the training procedure, the hardware core and the supporting software. Section~\ref{sec:verification} covers verification, Sections~\ref{sec:setup} and \ref{sec:results} present the experiments and results, and Sections~\ref{sec:discussion} and \ref{sec:conclusion} discuss the limitations and conclude.
+
+% =====================================================================
+\section{Background}
+\label{sec:background}
+
+\subsection{Leaky integrate-and-fire neurons}
+A LIF neuron keeps a membrane potential $V$. At each time step $t$, the potential decays by a leak factor, increases by the weights $w_i$ of every input $i$ that spiked, and produces an output spike when it exceeds a threshold $\theta$ \cite{gerstner2002spiking}:
+\begin{align}
+V[t] &= \beta\,V[t-1] + \sum_{i \in \mathcal{S}[t]} w_i, \label{eq:lif}\\
+s[t] &= \mathbb{1}\!\left(V[t] > \theta\right), \qquad V[t] \leftarrow V[t] - \theta\, s[t], \label{eq:fire}
+\end{align}
+where $\mathcal{S}[t]$ is the set of inputs that spiked at step $t$ and $0<\beta<1$. The leak gives the neuron a short memory, so the order of the strokes affects its output. Reset by subtraction keeps the part of the potential that exceeded the threshold.
+
+\subsection{Surrogate-gradient training}
+The spike function in (\ref{eq:fire}) is a step and its derivative is zero almost everywhere, so ordinary back-propagation cannot train the network. Surrogate-gradient methods keep the step in the forward pass and replace its derivative with that of a smooth function in the backward pass, which allows back-propagation through time \cite{neftci2019surrogate}. This work uses the fast-sigmoid surrogate provided by the snnTorch library \cite{eshraghian2023training}.
+
+\subsection{Delta modulation and event-driven computation}
+Event-based sensors report changes of a signal instead of its value. The dynamic vision sensor, for example, emits an event when the logarithmic intensity at a pixel changes by more than a fixed contrast \cite{lichtsteiner2008dvs}. The same principle applied to an IMU channel produces events only while the hand moves, and a network driven by these events performs no synaptic additions for the samples in which nothing changes.
+
+\subsection{The PYNQ-Z2 platform}
+The PYNQ-Z2 carries a Zynq-7020 system-on-chip, which combines a dual-core ARM Cortex-A9 processing system (PS) running Linux with Artix-7 class programmable logic (PL) \cite{ug585}. The PYNQ framework loads PL designs, called overlays, and exposes their registers and shared memory buffers to Python \cite{pynq}. Custom PL blocks are written in C++ and translated to hardware with Vitis HLS \cite{ug1399}.
+
+% =====================================================================
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Air-writing recognition}
+Amma \emph{et al.} recognise text written in the air with a glove-mounted IMU, using hidden Markov models on a personal computer \cite{amma2014airwriting}. Chen \emph{et al.} model characters, words and the connecting motions between them with a 6-DOF motion tracker \cite{chen2016airwriting}. Both systems run on general-purpose processors and evaluate every sensor frame. AirPen addresses a different operating point: a small classifier in hardware whose amount of computation follows the amount of motion.
+
+\subsection{Spiking networks in hardware}
+Large neuromorphic systems such as SpiNNaker \cite{furber2014spinnaker}, TrueNorth \cite{merolla2014million} and Loihi \cite{davies2018loihi} route spikes between many cores and simulate up to millions of neurons. Minitaur \cite{neil2014minitaur} showed that an event-driven SNN accelerator fits on a single FPGA and processes only the active synapses. The AirPen core follows the same event-driven principle at a much smaller scale, suited to a single sensor, and adds run-time configuration of the network size and a verification flow that ties the trained network to the hardware bit for bit. Integer-only inference after quantization-aware training \cite{jacob2018quantization} is used to keep the hardware free of multipliers.
+
+% =====================================================================
+\section{System Architecture}
+\label{sec:system}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[c]{0.6\textwidth}
+\centering
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=1.6mm]},
+  blk/.style={draw, align=center, minimum height=9mm, inner sep=2pt, fill=white},
+  lab/.style={font=\scriptsize, align=center}]
+\node[blk, minimum width=15mm] (pen) at (0,0) {MPU6050\\IMU pen};
+\node[blk, minimum width=22mm] (iic) at (3.2, 1.0) {I$^2$C interface\\(PL)};
+\node[blk, minimum width=22mm] (core) at (3.2,-1.0) {AirPen SNN core\\(PL, Vitis HLS)};
+\node[blk, minimum width=22mm] (arm) at (6.4, 1.0) {ARM Cortex-A9\\Linux, Python};
+\node[blk, minimum width=22mm] (ddr) at (6.4,-1.0) {DDR memory\\buffers};
+\node[blk, minimum width=17mm] (lap) at (9.6, 0) {Laptop\\bridge and\\dashboard};
+\begin{scope}[on background layer]
+\node[draw, dashed, fill=gray!8, inner sep=2.5mm, fit=(iic)(core)(arm)(ddr), label={[lab]above:Zynq-7020 on the PYNQ-Z2}] (soc) {};
+\end{scope}
+\draw[->, thick] (pen.east) -- node[lab, above, pos=0.45]{I$^2$C} (iic.west);
+\draw[->, thick] (iic.east) -- node[lab, above]{AXI} (arm.west);
+\draw[->, thick] (arm.south west) -- node[lab, above left=-0.5mm]{control} (core.north east);
+\draw[<->, thick] (core.east) -- node[lab, below]{AXI HP0} (ddr.west);
+\draw[<->, thick] (arm.south) -- (ddr.north);
+\draw[<->, thick] (arm.east) -- node[lab, above, sloped]{USB serial} (lap.north west);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.36\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figs/board.jpg}
+\end{minipage}
+\caption{AirPen system. Left: the processing system records a window of sensor data, places it in shared DDR memory and starts the SNN core, which encodes the samples into spikes, runs both network layers and writes the spike counts and rasters back. Results travel to a laptop over the USB serial port. Right: the PYNQ-Z2 board with the MPU6050 sensor connected to its Arduino header.}
+\label{fig:system}
+\end{figure*}
+
+Fig.~\ref{fig:system} shows the complete system. The user writes a digit in the air while holding an MPU6050 breakout board like a pen. The MPU6050 contains a three-axis accelerometer and a three-axis gyroscope \cite{mpu6050}. It is configured to a range of $\pm4$\,g and $\pm500$\,\textdegree/s, which corresponds to 8192 counts per g and 65.5 counts per \textdegree/s, because the default ranges clip fast strokes. The sensor is read at 50\,Hz. One recording is a window of $T=150$ samples (3\,s) of six signed 16-bit values.
+
+Recording starts when the pen begins to move. The same delta rule that the encoder uses (Section~\ref{sec:encoder}) runs on the live sample stream, and a window is captured once the number of recent changes exceeds a trigger level. The window keeps 0.2\,s of data from before the trigger, so the start of the stroke is not lost. Because the Linux user process does not read the sensor at perfectly regular intervals, each sample is stored with a time stamp, and the window is resampled by linear interpolation onto 150 equally spaced instants.
+
+The ARM processor writes the window into a buffer in DDR memory, flushes its data cache and starts the SNN core through AXI-Lite control registers. The core reads the buffer through the high-performance HP0 port, encodes the samples into spikes, runs both network layers and writes back the output spike counts together with the input, hidden and output spike rasters. The digit whose output neuron fired most often is the result. A Python process on the board serves the results, and a laptop connected to the board's USB serial port displays them in a browser dashboard (Section~\ref{sec:software}).
+
+% =====================================================================
+\section{Spike Encoding and Network Model}
+\label{sec:encoder}
+
+\subsection{Delta-modulation encoder}
+Each sensor axis $a$ keeps a reference value $r_a$, equal to its reading at the time of its last spike. A new sample $x_a[t]$ produces an UP spike if $x_a[t]-r_a \ge \delta_a$ and a DOWN spike if $x_a[t]-r_a \le -\delta_a$; in both cases the reference becomes $r_a \leftarrow x_a[t]$. Otherwise the axis stays silent. The thresholds are $\delta_a=420$ counts (0.051\,g) for the accelerometer and $\delta_a=320$ counts (4.9\,\textdegree/s) for the gyroscope. Six axes with two polarities give 12 input channels, and each axis produces at most one spike per time step. The encoder needs one subtraction and two comparisons per axis. Constant offsets, including gravity and the sensor bias, never produce spikes, so a pen held still is silent. Fig.~\ref{fig:encoding} shows the encoder on a real recording.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/encoding.pdf}
+\caption{Delta modulation of the gyroscope $y$ axis during 1.2\,s of a recorded ``7''. A spike is produced whenever the reading moves one threshold away from the reference, which then takes the current value.}
+\label{fig:encoding}
+\end{figure}
+
+Over all 155 recordings, a window contains on average 210 input spikes in $12\times150=1800$ possible slots, so 88.3\% of the input slots are empty. The busiest recording contains 427 input spikes and the quietest 30.
+
+\subsection{Network topology}
+The network is fully connected, with $N_\text{in}=12$ inputs, $N_h=128$ hidden LIF neurons and $N_c=10$ output LIF neurons, one per digit. There are no bias terms, so a silent input produces a silent network. The two weight matrices $W_1 \in \mathbb{Z}^{12\times128}$ and $W_2 \in \mathbb{Z}^{128\times10}$ contain $1536+1280=2816$ weights. After the last time step, each output neuron reports how many spikes it produced, and the class with the highest count is the prediction; ties go to the lower digit.
+
+\subsection{Integer arithmetic}
+The leak factor is fixed at $\beta = 1-2^{-4}$, so in integer form the leak is a shift and a subtraction. The membrane keeps four fraction bits, so that small potentials are not rounded away by the leak, and each weight is therefore added with a shift of four bits:
+\begin{equation}
+V \leftarrow V - (V \gg 4) + \sum_{i\in\mathcal{S}[t]} (w_i \ll 4).
+\label{eq:int}
+\end{equation}
+Weights are signed 8-bit integers. Each layer is scaled so that its largest weight magnitude becomes 127, and its threshold is scaled by the same factor and rounded, which gives $\theta_1=2171$ and $\theta_2=2337$ in membrane units. The largest membrane magnitude observed on the 155 recordings is 70\,833, so 18 bits would suffice; the core uses 32-bit registers. Fig.~\ref{fig:membrane} shows the integer membrane of one hidden neuron, and Fig.~\ref{fig:raster} shows the spikes of all layers for the same recording.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/membrane.pdf}
+\caption{Integer membrane potential of hidden neuron 59 during the recording of Fig.~\ref{fig:encoding}. The neuron integrates the weighted input spikes, leaks between them and fires five times; each spike lowers the potential by $\theta_1$.}
+\label{fig:membrane}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/raster.pdf}
+\caption{Spikes in the network for one recording of the digit 7, computed by the integer model. Hidden neurons that fired (84 of 128) are sorted by the time of their first spike. The output neuron for 7 (highlighted) fires 53 times, and the next highest count is 34 for the digit 3.}
+\label{fig:raster}
+\end{figure}
+
+% =====================================================================
+\section{Training}
+\label{sec:training}
+
+\subsection{Procedure}
+The network is trained in PyTorch with snnTorch, using the same leak, threshold and reset as the hardware. The fast-sigmoid surrogate has a slope of 10. The loss is the cross-entropy of the output spike counts, scaled by 0.5, plus a penalty of $10^{-4}$ per hidden spike that discourages unnecessary activity. Training uses the Adam optimiser \cite{kingma2015adam} with a learning rate of $2\times10^{-3}$, a cosine learning-rate schedule, a batch size of 64 and 400 epochs (Table~\ref{tab:training}).
+
+\begin{table}[t]
+\centering
+\caption{Training settings}
+\label{tab:training}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Setting & Value\\
+\midrule
+Surrogate gradient & fast sigmoid, slope 10\\
+Loss & cross-entropy on $0.5\times$ spike counts\\
+     & $+\,10^{-4}$ per hidden spike\\
+Optimiser & Adam, learning rate $2\times10^{-3}$, cosine schedule\\
+Epochs, batch size & 400, 64\\
+Augmentation & time shift $\pm$0.36\,s, speed $\pm$20\%,\\
+             & size $\pm$30\%, rotation $\pm$15\textdegree, noise\\
+Quantization-aware training & last 25\% of epochs\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because the data set is small, every recording is altered randomly in each epoch before it is encoded. The alterations imitate natural variation in writing: the stroke starts earlier or later (time shift up to $\pm$18 samples), is written faster or slower (time warp up to $\pm$20\%), is larger or smaller (amplitude scaling up to $\pm$30\%), is written with the pen held at a slightly different angle (rotation of the three axes of both sensors by up to $\pm$15\textdegree) and contains small additive noise.
+
+During the last quarter of the epochs, the weights are rounded to the 8-bit grid in the forward pass, and the gradients pass through the rounding unchanged \cite{jacob2018quantization,bengio2013estimating}. The network therefore adapts to the rounding before it is exported. The export step scales the weights and thresholds as described in Section~\ref{sec:encoder} and writes a file that both the hardware driver and the integer reference model read. The final network, trained on all 155 recordings, reaches 90.3\% on its own training data as an 8-bit model; this figure is reported only to show that the export loses no accuracy, and Section~\ref{sec:results} reports the accuracy on unseen recordings.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/weights.pdf}
+\caption{Trained 8-bit weights. Columns are the 128 hidden neurons, grouped by the output digit that receives their largest positive weight. The bright diagonal blocks in $W_2$ show that each group excites its own digit.}
+\label{fig:weights}
+\end{figure}
+
+\subsection{Development on simulated data}
+The sensor arrived late in the project, so the encoder, network, hardware and driver were first developed on simulated recordings. A physics-based generator traces a single-stroke template of each digit with a minimum-jerk start and stop \cite{flash1985coordination}, slows the pen in curves according to the two-thirds power law \cite{lacquaniti1983law}, randomises size, slant, rotation and timing, and converts the pen path into accelerometer and gyroscope readings in the sensor's raw units. On 600 held-out simulated recordings, an earlier network reached 96.8\% both in floating point and as an 8-bit model. These recordings served to verify the complete flow before real data existed; all results in Section~\ref{sec:results} use real recordings only.
+
+% =====================================================================
+\section{Hardware Implementation}
+\label{sec:hardware}
+
+\subsection{Interfaces and memory layout}
+The core has an AXI-Lite slave interface for the start, done and buffer-address registers, and one 32-bit AXI4 master interface through which it reads the input buffer and writes the output buffer in DDR memory (Table~\ref{tab:buffers}). The input buffer begins with a control word, the number of time steps, the number of hidden neurons in use, both thresholds and the six encoder thresholds. The weights follow, padded to the hardware limits of 128 hidden neurons and 16 classes, and then the samples. When bit 0 of the control word is set, the core copies the weights into on-chip arrays that keep their contents between calls; later calls transfer only the 900 sample words. Unused hidden neurons and classes receive zero weights and, with a positive threshold, never fire. A different network, window length or set of classes therefore needs a new weight file and no new bitstream.
+
+\begin{table}[t]
+\centering
+\caption{Shared-memory buffers (32-bit words)}
+\label{tab:buffers}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Buffer & Contents & Words\\
+\midrule
+Input  & control word, sizes, thresholds & 16\\
+       & $W_1^\top$: $12\times128$ int8 & 1\,536\\
+       & $W_2^\top$: $128\times16$ int8 & 2\,048\\
+       & samples: $150\times6$ int16 & 900\\
+\midrule
+Output & spike counts (16) and totals (3) & 19\\
+       & input, hidden and output rasters & 900\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=2.6mm,
+  blk/.style={draw, align=center, minimum height=7mm, inner sep=2pt, fill=white},
+  arr/.style={-{Stealth[length=1.5mm]}, thick}]
+\node[blk, fill=gray!10] (s) {sample\\buffer};
+\node[blk, right=of s] (e) {encoder\\6 axes};
+\node[blk, right=of e] (l) {input\\spike list};
+\node[blk, fill=gray!20, right=of l, minimum width=16mm] (h) {128 adders\\$V_n \mathrel{+}= W_1[i][n]$};
+\node[blk, below=6mm of h, minimum width=16mm] (f) {threshold scan,\\hidden spike list};
+\node[blk, fill=gray!20, left=of f, minimum width=14mm] (o) {16 adders\\output LIF};
+\node[blk, fill=gray!10, left=of o] (c) {counts and\\rasters};
+\node[blk, above=3mm of h] (w) {on-chip int8 weights};
+\draw[arr] (s) -- (e); \draw[arr] (e) -- (l); \draw[arr] (l) -- (h);
+\draw[arr] (h) -- (f); \draw[arr] (f) -- (o); \draw[arr] (o) -- (c);
+\draw[arr] (w) -- (h);
+\end{tikzpicture}
+\caption{Datapath of one time step. The hidden layer spends one cycle per input spike and the output layer one cycle per hidden spike.}
+\label{fig:core}
+\end{figure}
+
+\subsection{Event-driven datapath}
+Fig.~\ref{fig:core} shows one time step of the core. The encoder compares the six samples with their references and appends the index of every channel that spiked to a short list. The hidden layer first leaks all 128 membranes in parallel and then iterates over the list only. For each input spike $i$, all 128 membranes add their weight $W_1[i][n]$ in the same clock cycle; the weight array is partitioned so that a complete row is available at once, and the loop is pipelined with an initiation interval of one. A pipelined scan over the hidden neurons then compares each membrane with $\theta_1$, applies the reset by subtraction and appends every neuron that fired to a hidden spike list. The output layer repeats the integration step with 16 parallel adders, iterating over the hidden spike list. Every weight is added after a fixed shift, so no multiplier is needed.
+
+A dense implementation would perform $T(12N_h + N_hN_c) = 150\times2816 = 422\,400$ synaptic additions per recording. The event-driven core performs 32\,565 on average over the 155 recordings, which skips 92.3\% of them (Fig.~\ref{fig:sparsity}). The saving ranges from 84.3\% for the busiest recording to 99.0\% for the quietest.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/sparsity.pdf}
+\caption{Share of the synaptic additions of a dense implementation that the event-driven core skips, for each of the 155 recordings.}
+\label{fig:sparsity}
+\end{figure}
+
+\subsection{Schedule and latency}
+Table~\ref{tab:schedule} lists the schedule that Vitis HLS reports for one time step. All loops reach an initiation interval of one. The encoder and the hidden-layer integration take at most 19 cycles, because an axis can emit at most one spike per step. The threshold scan over the 128 hidden neurons takes a fixed 131 cycles, and the output integration takes about one cycle per hidden spike, of which there are 3.8 per step on average and 28 at most. A time step therefore takes roughly 150 cycles in typical operation and at most 294 cycles. The worst case for a full 150-step window, including the one-time weight transfer, is 49\,610 cycles, or 0.50\,ms at 100\,MHz.
+
+\begin{table}[t]
+\centering
+\caption{HLS schedule of one time step (cycles)}
+\label{tab:schedule}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Stage & Iterations & Cycles\\
+\midrule
+Encode six axes & 6 & 10\\
+Hidden integration & 0 to 6 input spikes & $\le$\,9\\
+Threshold scan & 128 neurons & 131\\
+Output integration & 0 to 128 hidden spikes & $\le$\,132\\
+\midrule
+Time step, worst case & & 294\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The schedule shows that the event-driven integration is no longer the bottleneck: the threshold scan, which visits every hidden neuron in every step, accounts for most of the cycles. Comparing all 128 membranes in parallel and collecting the spiking neurons with a priority encoder would remove this fixed cost at the price of more logic.
+
+\subsection{Block design and timing}
+The Vivado block design contains the Zynq processing system, the HLS core with its control interface on the M\_AXI\_GP0 port and its data interface on the S\_AXI\_HP0 port, and an AXI IIC controller connected to the SCL and SDA pins of the Arduino header. A single Tcl script builds the design and exports the utilisation, timing and power reports.
+
+The first implementation targeted a 100\,MHz fabric clock and missed timing with a worst negative slack of $-5.148$\,ns. The critical path runs from one membrane register to another through 18 logic levels, and 74\% of its 15.1\,ns delay is routing. It originates in the threshold scan: indexing the fully partitioned membrane array with the loop counter creates a 128-to-1 multiplexer before the comparator and a matching demultiplexer after the subtraction. The bitstream nevertheless produced correct results on the board (Section~\ref{sec:verification}), but a design that fails timing is not guaranteed to work across temperature and devices. The build script therefore now sets the fabric clock to 50\,MHz, which leaves about 4.9\,ns of slack on the same path and doubles the latency figures of the core.
+
+% =====================================================================
+\section{Software, Communication and Dashboard}
+\label{sec:software}
+
+\subsection{Driver}
+A Python driver on the board allocates the two buffers with the PYNQ memory allocator, writes their physical addresses into the core's registers, transfers the weights with the first call and starts and polls the core. If the PYNQ version on the board cannot parse the hardware description produced by a newer Vivado release, a fallback loads the bitstream directly and reads the register addresses from the description file. The same driver can run the integer reference model on the ARM processor instead of the core, which allows the two to be compared on every recording.
+
+\subsection{Serial link to the laptop}
+The board was intended to reach the laptop over Ethernet, but the Ethernet link of both boards used in the laboratory reported no carrier. The system therefore uses the USB serial port of the board, which also carries the Linux console, at 115\,200 baud. A program on the laptop logs in to the console, copies the board-side programs and the weight file in 128-character pieces, checks each piece with an MD5 hash, and starts an agent process on the board. Requests and replies then travel as single lines that contain a JSON message and a CRC-32 checksum. Every message carries a sequence number, the receiver acknowledges it, the sender repeats it if no acknowledgement arrives, and duplicates are discarded. The board side also runs a watchdog that ends the agent if it stops responding, so that the serial port cannot remain blocked.
+
+\subsection{Dashboard}
+The laptop serves a browser dashboard (Fig.~\ref{fig:dashboard}). It shows the recognised digit, the spike count of every output neuron, the share of work skipped and the processing time. A network view draws the 12 input channels, the hidden neurons grouped by the digit each one supports most, and the 10 output neurons. After each recording, the dashboard replays the spike rasters returned by the board through this view, so the votes build up visibly before the answer appears, and a timeline of the three rasters can be scrubbed to show which digit was leading at any moment. A console reports each result and the agreement between the core and the reference model. A collection mode labels and stores recordings for training, and a replay mode sends stored recordings through the network.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figs/dashboard.jpg}
+\caption{Dashboard after a recording of the digit 7, replayed here through the integer model on the laptop. Left: recognised digit, output spike counts, share of work skipped, processing time and console. Right: sensor traces, the network view and the input, hidden and output spike rasters on a common time axis.}
+\label{fig:dashboard}
+\end{figure*}
+
+% =====================================================================
+\section{Verification}
+\label{sec:verification}
+The integer reference model, written in Python with NumPy, defines the arithmetic of (\ref{eq:int}) exactly. Three levels of checks compare the C++ core with it:
+\begin{enumerate}
+\item the Vitis HLS C-simulation test bench, which compares the spike counts for a set of test recordings;
+\item a strict test that compiles the core as a shared library and compares every input, hidden and output spike, sending the weights only with the first call; it reports no difference on all 155 real recordings with the final network, and none on random networks at the size limits of the core (150 steps, 128 hidden neurons, 16 classes, one-step windows and saturated inputs);
+\item an on-board test that runs 50 recordings through the core and through the reference model on the ARM processor; with the network trained on simulated data it reported no difference in any spike count.
+\end{enumerate}
+The board software was also tested on the laptop against a simulated PYNQ environment, with DDR buffers that follow the cache flush and invalidate semantics, HLS control registers and a sensor model, all driving the real C++ core.
+
+% =====================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Data}
+One team member recorded all data in the laboratory with the collection mode of the dashboard. The writer held the pen with a marked side facing up and wrote each requested digit in one continuous stroke within the 3\,s window. The data set contains 155 recordings, with 13 to 22 recordings per digit (Table~\ref{tab:data}).
+
+\begin{table}[t]
+\centering
+\caption{Recordings per digit}
+\label{tab:data}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+Digit & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & Total\\
+\midrule
+Recordings & 14 & 13 & 18 & 17 & 13 & 15 & 14 & 22 & 13 & 16 & 155\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation protocol}
+Accuracy is estimated with stratified four-fold cross-validation \cite{kohavi1995study}. The recordings are split into four parts of 38 or 39, the network is trained from scratch on three parts and tested on the fourth, and this is repeated for each part, so every recording is tested exactly once by a network that did not see it. Each fold trains for the full 400 epochs and keeps the final weights; no early stopping or epoch selection uses the test data. The reported accuracy is that of the exported 8-bit integer model, which is exactly what the core computes. With 155 test decisions, the 95\% confidence interval of an accuracy near 76\% is about $\pm$7 percentage points.
+
+\subsection{Baselines}
+Four reference classifiers use the same folds. Three are dense networks with one hidden layer of 128 ReLU units and dropout, trained in floating point with the same augmentation, optimiser and number of epochs: one receives the raw 3\,s window with the mean of each axis removed ($900$ inputs), one receives the same spike trains as the SNN ($1800$ binary inputs), and one has exactly the shape of the SNN but receives only the number of spikes on each of the 12 channels, so that it has no access to timing. The fourth is a random forest of 300 trees \cite{breiman2001random} on the raw window, downsampled by a factor of five.
+
+\subsection{Hardware measurements}
+Latency is measured on the board with Python's high-resolution counter, from writing the start bit to reading the done bit, and therefore includes the driver overhead. The software time is that of the integer reference model running the same network on the ARM processor. Resource, timing and power figures come from the Vivado 2025.2 implementation reports for the xc7z020-clg400-1 device.
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Recognition accuracy}
+Table~\ref{tab:accuracy} summarises the cross-validation results. The SNN reaches 76.1\% (118 of 155), against 10\% for chance, with fold accuracies between 74.4\% and 78.9\%. A dense network that receives the same spike trains reaches exactly the same accuracy, so the spiking computation with 8-bit weights and integer arithmetic loses nothing relative to a floating-point network with 82 times more weights. A dense network that sees the raw signal reaches 81.9\%. The difference of 5.8 points lies within the uncertainty of the data set, but it suggests that the encoder discards some information, mainly in slow movements that change a signal by less than one threshold between samples. The same-size dense network without timing information reaches only 52.9\%, which shows that the order and timing of the spikes carry most of the information. The random forest on the raw window reaches 74.2\%.
+
+\begin{table}[t]
+\centering
+\caption{Accuracy with four-fold cross-validation on 155 recordings}
+\label{tab:accuracy}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllrr@{}}
+\toprule
+Classifier & Input & Weights & Folds (\%) & Mean\\
+\midrule
+\textbf{SNN, int8 (this work)} & spikes & 2\,816 & 74.4--78.9 & \textbf{76.1}\\
+Dense, float32 & raw window & 116\,618 & 74.4--89.5 & 81.9\\
+Dense, float32 & spikes & 231\,818 & 71.8--82.1 & 76.1\\
+Dense, float32 & spike counts & 2\,954 & 46.2--63.2 & 52.9\\
+Random forest & raw window & 300 trees & & 74.2\\
+Chance & & & & 10.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:confusion} shows the confusion matrix accumulated over the four test folds. The digits 1 and 8 are recognised best (92\% recall) and the digit 3 worst (41\%). The most frequent errors are a 3 recognised as a 5 (five cases), a 5 recognised as a 3 (three cases) and a 7 recognised as a 2 (three cases). These pairs share most of their stroke when written in one movement: a 3 and a 5 both end in the same lower curve, and a 7 and a 2 both begin with a stroke to the right followed by a diagonal.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\columnwidth]{figs/confusion.pdf}
+\caption{Confusion matrix of the 8-bit SNN, accumulated over the four cross-validation test folds (76.1\%).}
+\label{fig:confusion}
+\end{figure}
+
+Fig.~\ref{fig:learning} indicates that the data set limits the accuracy. Trained on 3, 5, 7 and 9 recordings per digit, the random forest reaches 54.1\%, 63.8\%, 65.2\% and 67.1\%, and 74.3\% with all training data, about 11.6 recordings per digit. The curve has not levelled off, so more recordings, and recordings from more writers, should raise the accuracy of all classifiers, including the SNN.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/learning.pdf}
+\caption{Accuracy against the number of training recordings per digit, measured with the random forest on the same folds. The SNN result with all training data is shown for comparison.}
+\label{fig:learning}
+\end{figure}
+
+\subsection{Sparsity}
+The network is sparse at every stage. On average 88.3\% of the input slots and 97.0\% of the hidden slots are empty, a recording produces 210 input spikes and 569 hidden spikes, and 107 of the 128 hidden neurons fire at least once over the data set. As a result, the core performs 7.7\% of the synaptic additions of a dense implementation on average.
+
+\subsection{Latency and comparison with the ARM processor}
+On the board, the core classified a 2\,s recording (100 time steps) in 0.36\,ms with the 100\,MHz bitstream, including the driver overhead. The integer reference model in NumPy on the ARM processor needs about 300\,ms for a 3\,s recording (150 steps). Per time step this is 3.6\,$\mu$s against 2\,ms, a ratio of about 560. At the 50\,MHz clock of the rebuilt design the core time per step doubles, and the core remains more than 250 times faster than the processor. The user-visible delay is dominated by the 3\,s recording window in either case; the speed of the core matters for energy and for always-on operation, in which a processor would otherwise remain active for every sample.
+
+\subsection{Resources and power}
+Table~\ref{tab:hw} lists the implementation results. The core occupies about half of the LUTs of the device and uses no DSP slices. Most of the LUTs implement the fully partitioned membrane and weight arrays and the 144 parallel adders, together with the multiplexers that the threshold scan requires. Vivado estimates a total on-chip power of 1.818\,W, of which 1.530\,W is drawn by the processing system and 0.141\,W is static. The dynamic power of the programmable logic, comprising clocks, logic, signals and block RAM, is about 0.15\,W.
+
+\begin{table}[t]
+\centering
+\caption{Implementation results on the xc7z020 (100\,MHz build)}
+\label{tab:hw}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Resource & Used & Available (\%)\\
+\midrule
+LUTs & 25\,585 & 53\,200 (48.1)\\
+\quad as logic & 24\,289 & \\
+\quad as memory & 1\,296 & 17\,400 (7.4)\\
+Flip-flops & 21\,638 & 106\,400 (20.3)\\
+Block RAM tiles & 12 & 140 (8.6)\\
+DSP slices & 0 & 220 (0.0)\\
+\midrule
+Worst negative slack at 100\,MHz & \multicolumn{2}{r}{$-5.148$\,ns}\\
+Total on-chip power (estimate) & \multicolumn{2}{r}{1.818\,W}\\
+\quad processing system & \multicolumn{2}{r}{1.530\,W}\\
+\quad programmable logic, dynamic & \multicolumn{2}{r}{0.147\,W}\\
+\midrule
+Core time, 100 steps, on the board & \multicolumn{2}{r}{0.36\,ms}\\
+NumPy on the ARM, 150 steps & \multicolumn{2}{r}{about 300\,ms}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\subsection{Live sensor input}
+The custom overlay contains an AXI IIC controller for the sensor, but in the laboratory this controller did not receive an acknowledgement from the MPU6050 at address 0x68, although the same wiring worked with the PYNQ base overlay, whose I/O processor found the device at that address. Because the time before the presentation did not allow the cause to be found, the live demonstration loads the base overlay to read the sensor and runs the integer reference model on the ARM processor, which produces the same spike counts as the core. The core itself is demonstrated by replaying stored recordings through the custom overlay. Moving the sensor interface into the custom overlay, for example by reusing the I/O processor design of the base overlay, would let live input reach the core directly.
+
+\subsection{Sensor reliability}
+During data collection the sensor occasionally stopped updating and returned identical bytes. The driver detects this condition, reinitialises the sensor and reports the event on the dashboard, but some freezes cleared only after the supply wire was reconnected, which points to a loose connection on the breadboard wiring. A soldered connection would remove this source of interruption.
+
+\subsection{Data and generalisation}
+All recordings come from one writer, so the reported accuracy applies to that writer. A new user with a different stroke size, speed or grip is likely to see lower accuracy until recordings from more people are included in training. The learning curve in Fig.~\ref{fig:learning} suggests that additional data is the most direct way to improve accuracy.
+
+\subsection{Encoder and hardware}
+The comparison with the raw-signal network points to the encoder as the next component to improve. Two thresholds per axis or an adaptive threshold would capture slow movements without increasing the activity during fast strokes. On the hardware side, a parallel threshold comparison with a priority encoder would remove the fixed scan of the hidden layer and the long multiplexer path that limits the clock frequency.
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+AirPen shows that a complete event-driven SNN system, from an inertial sensor through spike encoding to classification, fits on a PYNQ-Z2 with room to spare. The core uses only additions, shifts and comparisons, performs work in proportion to the number of spikes, and accepts new networks from software without a new bitstream. A bit-exact reference model ties the trained network to the hardware, and the core reproduced it on every spike that was compared. On 155 real recordings, the 8-bit SNN reaches 76.1\% accuracy with cross-validation, the same as a floating-point network that receives the same spikes, while skipping 92.3\% of the additions of a dense implementation and classifying a recording in well under a millisecond. Future work will collect data from more writers, improve the encoder, read the sensor inside the custom overlay and close timing at 50\,MHz, and extend the classes from digits to letters and gestures.
+
+\section*{Acknowledgment}
+The authors thank the ECE2002 course staff for access to the laboratory and the PYNQ-Z2 boards.
+
+\begin{thebibliography}{99}
+\bibitem{amma2014airwriting}
+C.~Amma, M.~Georgi, and T.~Schultz, ``Airwriting: A wearable handwriting recognition system,'' \emph{Personal and Ubiquitous Computing}, vol.~18, no.~1, pp.~191--203, 2014.
+\bibitem{chen2016airwriting}
+M.~Chen, G.~AlRegib, and B.-H. Juang, ``Air-writing recognition---Part I: Modeling and recognition of characters, words, and connecting motions,'' \emph{IEEE Trans. Human-Machine Systems}, vol.~46, no.~3, pp.~403--413, 2016.
+\bibitem{maass1997networks}
+W.~Maass, ``Networks of spiking neurons: The third generation of neural network models,'' \emph{Neural Networks}, vol.~10, no.~9, pp.~1659--1671, 1997.
+\bibitem{pfeiffer2018deep}
+M.~Pfeiffer and T.~Pfeil, ``Deep learning with spiking neurons: Opportunities and challenges,'' \emph{Frontiers in Neuroscience}, vol.~12, art.~774, 2018.
+\bibitem{merolla2014million}
+P.~A. Merolla \emph{et al.}, ``A million spiking-neuron integrated circuit with a scalable communication network and interface,'' \emph{Science}, vol.~345, no.~6197, pp.~668--673, 2014.
+\bibitem{davies2018loihi}
+M.~Davies \emph{et al.}, ``Loihi: A neuromorphic manycore processor with on-chip learning,'' \emph{IEEE Micro}, vol.~38, no.~1, pp.~82--99, 2018.
+\bibitem{neil2014minitaur}
+D.~Neil and S.-C. Liu, ``Minitaur, an event-driven FPGA-based spiking network accelerator,'' \emph{IEEE Trans. Very Large Scale Integr. (VLSI) Syst.}, vol.~22, no.~12, pp.~2621--2628, 2014.
+\bibitem{gerstner2002spiking}
+W.~Gerstner and W.~M. Kistler, \emph{Spiking Neuron Models: Single Neurons, Populations, Plasticity}. Cambridge, U.K.: Cambridge Univ. Press, 2002.
+\bibitem{neftci2019surrogate}
+E.~O. Neftci, H.~Mostafa, and F.~Zenke, ``Surrogate gradient learning in spiking neural networks,'' \emph{IEEE Signal Process. Mag.}, vol.~36, no.~6, pp.~51--63, 2019.
+\bibitem{eshraghian2023training}
+J.~K. Eshraghian \emph{et al.}, ``Training spiking neural networks using lessons from deep learning,'' \emph{Proc. IEEE}, vol.~111, no.~9, pp.~1016--1054, 2023.
+\bibitem{lichtsteiner2008dvs}
+P.~Lichtsteiner, C.~Posch, and T.~Delbruck, ``A 128$\times$128 120\,dB 15\,$\mu$s latency asynchronous temporal contrast vision sensor,'' \emph{IEEE J. Solid-State Circuits}, vol.~43, no.~2, pp.~566--576, 2008.
+\bibitem{ug585}
+Xilinx, \emph{Zynq-7000 SoC Technical Reference Manual}, UG585.
+\bibitem{pynq}
+AMD Xilinx, ``PYNQ: Python productivity for Zynq.'' [Online]. Available: \url{http://www.pynq.io}
+\bibitem{ug1399}
+AMD, \emph{Vitis High-Level Synthesis User Guide}, UG1399.
+\bibitem{furber2014spinnaker}
+S.~B. Furber, F.~Galluppi, S.~Temple, and L.~A. Plana, ``The SpiNNaker project,'' \emph{Proc. IEEE}, vol.~102, no.~5, pp.~652--665, 2014.
+\bibitem{jacob2018quantization}
+B.~Jacob \emph{et al.}, ``Quantization and training of neural networks for efficient integer-arithmetic-only inference,'' in \emph{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2018, pp.~2704--2713.
+\bibitem{mpu6050}
+InvenSense, \emph{MPU-6000 and MPU-6050 Product Specification}, PS-MPU-6000A-00, rev.~3.4, 2013.
+\bibitem{kingma2015adam}
+D.~P. Kingma and J.~Ba, ``Adam: A method for stochastic optimization,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2015.
+\bibitem{bengio2013estimating}
+Y.~Bengio, N.~L\'eonard, and A.~Courville, ``Estimating or propagating gradients through stochastic neurons for conditional computation,'' arXiv:1308.3432, 2013.
+\bibitem{flash1985coordination}
+T.~Flash and N.~Hogan, ``The coordination of arm movements: An experimentally confirmed mathematical model,'' \emph{J. Neurosci.}, vol.~5, no.~7, pp.~1688--1703, 1985.
+\bibitem{lacquaniti1983law}
+F.~Lacquaniti, C.~Terzuolo, and P.~Viviani, ``The law relating the kinematic and figural aspects of drawing movements,'' \emph{Acta Psychologica}, vol.~54, pp.~115--130, 1983.
+\bibitem{kohavi1995study}
+R.~Kohavi, ``A study of cross-validation and bootstrap for accuracy estimation and model selection,'' in \emph{Proc. Int. Joint Conf. Artif. Intell. (IJCAI)}, 1995, pp.~1137--1145.
+\bibitem{breiman2001random}
+L.~Breiman, ``Random forests,'' \emph{Machine Learning}, vol.~45, no.~1, pp.~5--32, 2001.
+\end{thebibliography}
+
+\end{document}

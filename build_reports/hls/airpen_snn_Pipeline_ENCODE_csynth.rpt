@@ -1,0 +1,207 @@
+
+
+================================================================
+== Vitis HLS Report for 'airpen_snn_Pipeline_ENCODE'
+================================================================
+* Date:           Sun Nov 22 15:56:32 2026
+
+* Version:        2025.2 (Build 6295257 on Nov 12 2025)
+* Project:        airpen_hls
+* Solution:       sol1 (Vivado IP Flow Target)
+* Product family: zynq
+* Target device:  xc7z020-clg400-1
+
+
+================================================================
+== Performance Estimates
+================================================================
++ Timing: 
+    * Summary: 
+    +--------+----------+----------+------------+
+    |  Clock |  Target  | Estimated| Uncertainty|
+    +--------+----------+----------+------------+
+    |ap_clk  |  10.00 ns|  6.694 ns|     2.70 ns|
+    +--------+----------+----------+------------+
+
++ Latency: 
+    * Summary: 
+    +---------+---------+----------+----------+-----+-----+-------------------+
+    |  Latency (cycles) |  Latency (absolute) |  Interval |      Pipeline     |
+    |   min   |   max   |    min   |    max   | min | max |        Type       |
+    +---------+---------+----------+----------+-----+-----+-------------------+
+    |       10|       10|  0.100 us|  0.100 us|    0|    0|  loop pipeline stp|
+    +---------+---------+----------+----------+-----+-----+-------------------+
+
+    + Detail: 
+        * Instance: 
+        N/A
+
+        * Loop: 
+        +----------+---------+---------+----------+-----------+-----------+------+----------+
+        |          |  Latency (cycles) | Iteration|  Initiation Interval  | Trip |          |
+        | Loop Name|   min   |   max   |  Latency |  achieved |   target  | Count| Pipelined|
+        +----------+---------+---------+----------+-----------+-----------+------+----------+
+        |- ENCODE  |        8|        8|         4|          1|          1|     6|       yes|
+        +----------+---------+---------+----------+-----------+-----------+------+----------+
+
+
+
+================================================================
+== Utilization Estimates
+================================================================
+* Summary: 
++-----------------+---------+-----+--------+-------+-----+
+|       Name      | BRAM_18K| DSP |   FF   |  LUT  | URAM|
++-----------------+---------+-----+--------+-------+-----+
+|DSP              |        -|    -|       -|      -|    -|
+|Expression       |        -|    -|       0|    311|    -|
+|FIFO             |        -|    -|       -|      -|    -|
+|Instance         |        -|    -|       0|     62|    -|
+|Memory           |        -|    -|       -|      -|    -|
+|Multiplexer      |        -|    -|       0|    141|    -|
+|Register         |        -|    -|     322|     32|    -|
++-----------------+---------+-----+--------+-------+-----+
+|Total            |        0|    0|     322|    546|    0|
++-----------------+---------+-----+--------+-------+-----+
+|Available        |      280|  220|  106400|  53200|    0|
++-----------------+---------+-----+--------+-------+-----+
+|Utilization (%)  |        0|    0|      ~0|      1|    0|
++-----------------+---------+-----+--------+-------+-----+
+
++ Detail: 
+    * Instance: 
+    +----------------------------+-----------------------+---------+----+---+----+-----+
+    |          Instance          |         Module        | BRAM_18K| DSP| FF| LUT| URAM|
+    +----------------------------+-----------------------+---------+----+---+----+-----+
+    |sparsemux_13_3_16_1_1_U162  |sparsemux_13_3_16_1_1  |        0|   0|  0|  31|    0|
+    |sparsemux_13_3_32_1_1_U161  |sparsemux_13_3_32_1_1  |        0|   0|  0|  31|    0|
+    +----------------------------+-----------------------+---------+----+---+----+-----+
+    |Total                       |                       |        0|   0|  0|  62|    0|
+    +----------------------------+-----------------------+---------+----+---+----+-----+
+
+    * DSP: 
+    N/A
+
+    * Memory: 
+    N/A
+
+    * FIFO: 
+    N/A
+
+    * Expression: 
+    +----------------------+----------+----+---+----+------------+------------+
+    |     Variable Name    | Operation| DSP| FF| LUT| Bitwidth P0| Bitwidth P1|
+    +----------------------+----------+----+---+----+------------+------------+
+    |a_2_fu_289_p2         |         +|   0|  0|  11|           3|           1|
+    |add_ln120_fu_299_p2   |         +|   0|  0|  13|          10|          10|
+    |grp_fu_253_p2         |         +|   0|  0|  39|          32|           1|
+    |diff_fu_447_p2        |         -|   0|  0|  24|          17|          17|
+    |sub_ln129_fu_486_p2   |         -|   0|  0|  39|           1|          32|
+    |ap_condition_525      |       and|   0|  0|   2|           1|           1|
+    |ap_condition_530      |       and|   0|  0|   2|           1|           1|
+    |ap_condition_535      |       and|   0|  0|   2|           1|           1|
+    |icmp_ln118_fu_283_p2  |      icmp|   0|  0|  11|           3|           3|
+    |icmp_ln121_fu_259_p2  |      icmp|   0|  0|  15|           8|           1|
+    |icmp_ln125_fu_457_p2  |      icmp|   0|  0|  39|          32|          32|
+    |icmp_ln129_fu_491_p2  |      icmp|   0|  0|  39|          32|          32|
+    |or_ln127_fu_548_p2    |        or|   0|  0|  11|          11|          11|
+    |or_ln131_fu_609_p2    |        or|   0|  0|  12|          12|          12|
+    |shl_ln127_fu_538_p2   |       shl|   0|  0|  24|           1|          11|
+    |shl_ln131_fu_599_p2   |       shl|   0|  0|  26|           1|          12|
+    |ap_enable_pp0         |       xor|   0|  0|   2|           1|           2|
+    +----------------------+----------+----+---+----+------------+------------+
+    |Total                 |          |   0|  0| 311|         167|         180|
+    +----------------------+----------+----+---+----+------------+------------+
+
+    * Multiplexer: 
+    +-------------------------+----+-----------+-----+-----------+
+    |           Name          | LUT| Input Size| Bits| Total Bits|
+    +-------------------------+----+-----------+-----+-----------+
+    |a_1_fu_102               |   9|          2|    3|          6|
+    |ap_done_int              |   9|          2|    1|          2|
+    |ap_enable_reg_pp0_iter1  |   9|          2|    1|          2|
+    |ap_sig_allocacmp_a       |   9|          2|    3|          6|
+    |in_list_address0_local   |  14|          3|    4|         12|
+    |in_list_d0_local         |  14|          3|    4|         12|
+    |in_mask_fu_106           |  14|          3|   32|         96|
+    |n_in_fu_110              |   9|          2|   32|         64|
+    |ref_1_fu_130             |   9|          2|   16|         32|
+    |ref_2_fu_126             |   9|          2|   16|         32|
+    |ref_3_fu_122             |   9|          2|   16|         32|
+    |ref_4_fu_118             |   9|          2|   16|         32|
+    |ref_5_fu_114             |   9|          2|   16|         32|
+    |ref_fu_134               |   9|          2|   16|         32|
+    +-------------------------+----+-----------+-----+-----------+
+    |Total                    | 141|         31|  176|        392|
+    +-------------------------+----+-----------+-----+-----------+
+
+    * Register: 
+    +----------------------------------+----+----+-----+-----------+
+    |               Name               | FF | LUT| Bits| Const Bits|
+    +----------------------------------+----+----+-----+-----------+
+    |a_1_fu_102                        |   3|   0|    3|          0|
+    |a_reg_728                         |   3|   0|    3|          0|
+    |ap_CS_fsm                         |   1|   0|    1|          0|
+    |ap_done_reg                       |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter1           |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter2           |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter3           |   1|   0|    1|          0|
+    |ap_loop_exit_ready_pp0_iter1_reg  |   1|   0|    1|          0|
+    |ap_loop_exit_ready_pp0_iter2_reg  |   1|   0|    1|          0|
+    |icmp_ln118_reg_736                |   1|   0|    1|          0|
+    |icmp_ln118_reg_736_pp0_iter1_reg  |   1|   0|    1|          0|
+    |icmp_ln121_reg_724                |   1|   0|    1|          0|
+    |icmp_ln125_reg_768                |   1|   0|    1|          0|
+    |icmp_ln129_reg_772                |   1|   0|    1|          0|
+    |in_mask_fu_106                    |  32|   0|   32|          0|
+    |n_in_fu_110                       |  32|   0|   32|          0|
+    |ref_1_fu_130                      |  16|   0|   16|          0|
+    |ref_2_fu_126                      |  16|   0|   16|          0|
+    |ref_3_fu_122                      |  16|   0|   16|          0|
+    |ref_4_fu_118                      |  16|   0|   16|          0|
+    |ref_5_fu_114                      |  16|   0|   16|          0|
+    |ref_6_reg_751                     |  16|   0|   16|          0|
+    |ref_fu_134                        |  16|   0|   16|          0|
+    |tmp_2_reg_745                     |  32|   0|   32|          0|
+    |tmp_2_reg_745_pp0_iter1_reg       |  32|   0|   32|          0|
+    |a_reg_728                         |  64|  32|    3|          0|
+    +----------------------------------+----+----+-----+-----------+
+    |Total                             | 322|  32|  261|          0|
+    +----------------------------------+----+----+-----+-----------+
+
+
+
+================================================================
+== Interface
+================================================================
+* Summary: 
++--------------------+-----+-----+------------+----------------------------+--------------+
+|      RTL Ports     | Dir | Bits|  Protocol  |        Source Object       |    C Type    |
++--------------------+-----+-----+------------+----------------------------+--------------+
+|ap_clk              |   in|    1|  ap_ctrl_hs|  airpen_snn_Pipeline_ENCODE|  return value|
+|ap_rst              |   in|    1|  ap_ctrl_hs|  airpen_snn_Pipeline_ENCODE|  return value|
+|ap_start            |   in|    1|  ap_ctrl_hs|  airpen_snn_Pipeline_ENCODE|  return value|
+|ap_done             |  out|    1|  ap_ctrl_hs|  airpen_snn_Pipeline_ENCODE|  return value|
+|ap_idle             |  out|    1|  ap_ctrl_hs|  airpen_snn_Pipeline_ENCODE|  return value|
+|ap_ready            |  out|    1|  ap_ctrl_hs|  airpen_snn_Pipeline_ENCODE|  return value|
+|t                   |   in|    8|     ap_none|                           t|        scalar|
+|mul_ln121           |   in|   10|     ap_none|                   mul_ln121|        scalar|
+|samp_address0       |  out|   10|   ap_memory|                        samp|         array|
+|samp_ce0            |  out|    1|   ap_memory|                        samp|         array|
+|samp_q0             |   in|   16|   ap_memory|                        samp|         array|
+|in_list_address0    |  out|    4|   ap_memory|                     in_list|         array|
+|in_list_ce0         |  out|    1|   ap_memory|                     in_list|         array|
+|in_list_we0         |  out|    1|   ap_memory|                     in_list|         array|
+|in_list_d0          |  out|    4|   ap_memory|                     in_list|         array|
+|enc_th_reload       |   in|   32|     ap_none|               enc_th_reload|        scalar|
+|enc_th_1_reload     |   in|   32|     ap_none|             enc_th_1_reload|        scalar|
+|enc_th_2_reload     |   in|   32|     ap_none|             enc_th_2_reload|        scalar|
+|enc_th_3_reload     |   in|   32|     ap_none|             enc_th_3_reload|        scalar|
+|enc_th_4_reload     |   in|   32|     ap_none|             enc_th_4_reload|        scalar|
+|enc_th_5_reload     |   in|   32|     ap_none|             enc_th_5_reload|        scalar|
+|n_in_out            |  out|   32|      ap_vld|                    n_in_out|       pointer|
+|n_in_out_ap_vld     |  out|    1|      ap_vld|                    n_in_out|       pointer|
+|in_mask_out         |  out|   32|      ap_vld|                 in_mask_out|       pointer|
+|in_mask_out_ap_vld  |  out|    1|      ap_vld|                 in_mask_out|       pointer|
++--------------------+-----+-----+------------+----------------------------+--------------+
+
